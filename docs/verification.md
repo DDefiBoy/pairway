@@ -54,6 +54,32 @@ This is not legal advice. A lawyer must confirm the structure.
 - **AnomaPay:** its app terms prohibit commercial use. Ask Anoma whether this
   covers products built with the SDK.
 
+## Offsetting by country
+
+Checked on 30 December 2026.
+
+| Country | What we found | In the demo |
+|---|---|---|
+| India | [RBI directions](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896), paragraph 11: cross-border payment aggregators may not net inward and outward funds "under any circumstance". Limit of INR 2,500,000 per transaction | Sent in full, limit applied |
+| China | [SAFE measures](https://www.safe.gov.cn/en/file/file/20190709/c4f05e09188549c4abf0c1a123441cc1.pdf) (2019), Article 25: payment institutions may not handle netting settlement, except refunds | Sent in full |
+| Pakistan | [Foreign Exchange Manual, chapter 12](https://www.sbp.org.pk/assets/document/Chapter-12-foreign-exchange-manual.pdf), paragraph 6: full export value must be received through an authorised dealer. No explicit offsetting rule found | Sent in full, as a precaution |
+| Vietnam | [A tax guide](https://www.i-glocal.com/en/report/261020/) says offsetting export proceeds breaks foreign exchange rules. The law itself was not read | Sent in full, as a precaution |
+| Hong Kong, Nigeria, Ghana, Kenya | No offsetting rule found or not checked. A lawyer must confirm | Matched |
+
+The India and China rules cover particular types of payment firm. Which rules apply
+to Pairway's partners is a question for a lawyer.
+
+## Possible Hong Kong partners
+
+None has been contacted. Licences are as stated on their own sites, not checked on the
+government register.
+
+- [Nium](https://www.nium.com/licenses): MSO licence 16-01-01797, and
+  [payouts funded with USDC](https://www.nium.com/blog/usdc-funding-global-payouts).
+  Availability of USDC funding in Hong Kong is unconfirmed.
+- [Thunes](https://www.thunes.com/a-fully-compliant-and-regulated-network/): Hong Kong MSO.
+- [Airwallex](https://www.airwallex.com/hk): MSO licence 16-09-01929. No stablecoin funding found.
+
 ## Sources
 
 - [Hackathon brief](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon)

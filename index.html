@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Payment routing between Africa and Asia, settled privately through AnomaPay." />
+    <title>Pairway</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1c1c'/%3E%3Cpath d='M7 12h15l-4-4M25 20H10l4 4' fill='none' stroke='%23f3a24f' stroke-width='3'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div class="prism" aria-hidden="true"></div>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href="#send" aria-label="Pairway home">
+        <svg viewBox="0 0 34 24" aria-hidden="true"><path d="M2 7h24l-6-5M32 17H8l6 5" /></svg>
+        Pairway
+      </a>
+      <nav aria-label="Main">
+        <a href="#send">Send</a><a href="#payments">Payments</a><a href="#receipts">Receipts</a>
+      </nav>
+      <div class="tools">
+        <select id="language" aria-label="Language"></select>
+        <button id="reset" class="quiet" type="button">Reset demo</button>
+      </div>
+    </header>
+    <div class="notice"><p><strong>Simulation.</strong> Sample rates and invented partners. No real money moves.</p><p id="language-note" hidden>Language chosen from your location. <button id="use-english" type="button" lang="en">English</button></p></div>
+
+    <main id="main" tabindex="-1">
+      <section class="view" id="view-send" aria-labelledby="send-title">
+        <div class="hero">
+          <div class="pitch">
+            <h1 id="send-title">Pay local.<br />Settle <em>quietly.</em></h1>
+            <p>Send money between Africa and Asia as easily as a local transfer. We find the cheapest route and keep it private.</p>
+          </div>
+          <form id="quote-form" class="glass" novalidate>
+            <div class="ink">
+              <div class="money-box">
+                <label for="amount">You send</label>
+                <div class="money-row">
+                  <input id="amount" inputmode="decimal" autocomplete="off" value="4,200,000" aria-describedby="quote-error wallet-line" />
+                  <span class="code" id="send-code"></span>
+                </div>
+                <div class="money-foot">
+                  <select id="from" aria-label="Sending country"></select>
+                  <span id="wallet-line">Balance: <span id="wallet"></span></span>
+                </div>
+              </div>
+              <button id="swap" class="swap" type="button" aria-label="Swap direction">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15l-4-4M16 20V5l4 4" /></svg>
+              </button>
+              <div class="money-box">
+                <span class="box-label">They get</span>
+                <div class="money-row"><output id="receive" for="amount from to"></output><span class="code" id="receive-code"></span></div>
+                <div class="money-foot"><select id="to" aria-label="Receiving country"></select><span id="arrival"></span></div>
+              </div>
+              <p id="quote-error" class="error" role="alert"></p>
+              <div class="pair">
+                <label>Recipient <input id="recipient" autocomplete="off" maxlength="80" /></label>
+                <label>Invoice number <input id="invoice" autocomplete="off" maxlength="40" value="INV-2041" /></label>
+              </div>
+              <button id="add" class="primary light" type="submit">Send money</button>
+            </div>
+          </form>
+        </div>
+        <div id="sent" class="sent" role="status"></div>
+        <h2 id="journey-title">How this payment travels</h2>
+        <div id="journey"></div>
+      </section>
+
+      <section class="view" id="view-network" aria-labelledby="network-title" hidden>
+        <div class="view-head">
+          <div><h1 id="network-title">Behind the scenes</h1><p>What happens after you press send. Customers never need this page.</p></div>
+          <button id="settle" class="primary" type="button">Settle now</button>
+        </div>
+        <p id="settle-status" class="status" role="status"></p>
+        <div class="glass"><div id="summary" class="ink"></div></div>
+        <p class="more small">Opposite payments cancel out, except for China, India, Pakistan and Vietnam. Those are always sent in full.</p>
+        <div class="two">
+          <div class="card">
+            <h2>Settlement speed and cost</h2>
+            <button id="price" class="secondary" type="button">Get live AnomaPay estimate</button>
+            <p id="price-status" class="status" role="status"></p><ul id="prices" class="plain"></ul>
+          </div>
+          <div class="card dark"><h2>What outsiders <em>see</em></h2><p>The simulated public record after settlement.</p><ul id="public" class="plain"></ul></div>
+        </div>
+        <p class="more"><a href="#wallet">Crypto wallet preview</a></p>
+      </section>
+
+      <section class="view" id="view-wallet" aria-labelledby="wallet-title" hidden>
+        <div class="view-head"><div><h1 id="wallet-title">Crypto wallet preview</h1><p>One private address for every supported token, and a new one whenever you want.</p></div></div>
+        <div class="two">
+          <div class="card dark">
+            <h2>Private <em>address</em></h2>
+            <p id="private-address" class="address"></p>
+            <button id="new-address" class="primary light" type="button">New address</button>
+            <p id="address-status" class="status" role="status"></p>
+            <p><strong>Preview only. Never send money here.</strong> The keys are thrown away, so it could not be recovered.</p>
+          </div>
+          <div class="card">
+            <h2>Your own wallet</h2>
+            <p>Optional. Pairway can see your address and balances. It cannot move anything.</p>
+            <div id="wallets" class="wallets"></div>
+            <p id="wallet-status" class="status" role="status"></p>
+            <p class="small">Your address is sent to a public BNB Chain server to read balances. Pairway does not save it.</p>
+          </div>
+        </div>
+        <div class="card tokens">
+          <h2>Tokens</h2><p id="token-status" class="status" role="status"></p>
+          <label>Find a token <input id="token-search" autocomplete="off" /></label>
+          <ul id="tokens" class="plain"></ul>
+        </div>
+      </section>
+
+      <section class="view" id="view-payments" aria-labelledby="payments-title" hidden>
+        <div class="view-head"><div><h1 id="payments-title">Payments</h1><p>Every payment you have sent.</p></div></div>
+        <p id="payments-status" class="status" role="status"></p>
+        <ul id="payments" class="plain card"></ul>
+      </section>
+
+      <section class="view" id="view-receipts" aria-labelledby="receipts-title" hidden>
+        <div class="view-head"><div><h1 id="receipts-title">Receipts</h1><p>Prove one payment without showing everything.</p></div></div>
+        <div class="two">
+          <div>
+            <label>Payment <select id="receipt-payment"></select></label>
+            <fieldset id="fields"></fieldset>
+          </div>
+          <div>
+            <div id="paper" class="paper"></div>
+            <button id="copy" class="primary" type="button">Copy receipt</button>
+            <p id="copy-status" class="status" role="status"></p>
+          </div>
+        </div>
+        <div class="card check">
+          <h2>Check a receipt</h2>
+          <label>Paste a receipt <textarea id="check-input" rows="4" spellcheck="false"></textarea></label>
+          <button id="check" class="secondary" type="button">Check receipt</button>
+          <div id="check-result" role="status"></div>
+          <p class="small">Receipts are signed with a demo key that changes when you reload the page.</p>
+        </div>
+      </section>
+    </main>
+    <footer><p>Crypto works quietly in the background, through AnomaPay on BNB Chain.</p><a href="#network">Behind the scenes</a></footer>
+    <script type="module" src="/src/ui/app.js"></script>
+  </body>
+</html>

@@ -1,12 +1,16 @@
 # Pairway
 
-**Pay local, receive local. Only the difference crosses the border, and it crosses privately.**
+**Pay local, receive local. Partners settle privately, by the cheapest route.**
 
-Pairway is payment routing software for trade between Africa and Asia. It matches payments going in opposite directions, finds the cheapest route for whatever is left, and settles that difference privately through [AnomaPay](https://anomapay.app/) on BNB Chain.
+Pairway is payment routing software for trade between Africa and Asia. It finds the cheapest route, matches opposite payments where the rules allow it, and lets partners settle privately through [AnomaPay](https://anomapay.app/) on BNB Chain.
+
+![The Pairway send screen: a payment from Nigeria to Hong Kong, with its cost, arrival time and rate](docs/screenshot.png)
+
+**[Try the live demo](https://ddefiboy.github.io/pairway/)**
 
 Built for the AnomaPay track of the [BNB Chain Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon).
 
-> **Status: early prototype.** The AnomaPay connection check works. The product described below is still being built, and no real payment has been made. See [what works today](#what-works-today).
+> **Status: early prototype.** The demo app runs with sample rates and simulated partners, and gets live estimates from AnomaPay. No real payment has been made. See [what works today](#what-works-today).
 
 ## The problem
 
@@ -15,14 +19,20 @@ A trader in Lagos buys stock from a supplier in Asia. Today they face two proble
 - **Cost is hard to see.** Banks, brokers and stablecoins all charge differently, and the cheapest option changes.
 - **Public blockchains expose the business.** Paying in stablecoins can show competitors who the supplier is, how much was paid and how often.
 
+## What customers see
+
+Something that feels like a local bank app. They pay in their own money, see the full cost and rate, and the recipient gets local money. Crypto does part of the work in the background, and customers never have to touch it. A **Behind the scenes** page shows that part.
+
+The app picks a language from the device's time zone, without asking for location or sending it anywhere: English, Simplified Chinese, Traditional Chinese, Hindi, Urdu, Vietnamese or Swahili. People can change it at any time. The translations are machine-made and still need checking by native speakers.
+
 ## How it works
 
 ```mermaid
 flowchart LR
     A[Importer in Africa] -->|Pays in local currency| B[Licensed partner in Africa]
     B --> C{Pairway}
-    C -->|1. Match opposite payments| D[Licensed partner in Asia]
-    C -->|2. Settle the difference privately| E[AnomaPay on BNB Chain]
+    C -->|1. Match opposite payments, where allowed| D[Licensed partner in Asia]
+    C -->|2. Settle the rest privately| E[AnomaPay on BNB Chain]
     E --> D
     D -->|Pays out in local currency| F[Supplier in Asia]
 ```
@@ -36,6 +46,10 @@ flowchart LR
 | Matched, so it never crosses the border | $30,000 each way |
 | **Left to settle** | **$70,000** |
 
+### Payments that are always sent in full
+
+Payments to or from **China, India, Pakistan and Vietnam** are never matched. India and China restrict payment firms from offsetting payments, and we treat Pakistan and Vietnam the same way until a lawyer confirms. The full amount goes to the Hong Kong partner, which pays the recipient. [Sources](docs/verification.md#offsetting-by-country).
+
 Trade is rarely balanced, so matching will not cover everything. Pairway compares routes for the rest and shows the full cost before the customer pays, even when a bank is cheaper than a stablecoin.
 
 ## Who does what
@@ -47,7 +61,7 @@ Trade is rarely balanced, so matching will not cover everything. Pairway compare
 | Convert currency | Coordinates private settlement |
 | Pay the recipient | Issues receipts |
 
-Pairway is designed not to hold customer money. Adding a country means adding a partner there, not a new link to every other country. The first demo covers Nigeria and Hong Kong, using simulated partners.
+Pairway is designed not to hold customer money. Adding a country means adding a partner there, not a new link to every other country. The demo covers Nigeria, Ghana, Kenya, Hong Kong, China, India, Pakistan and Vietnam, using simulated partners.
 
 ## What stays private
 
@@ -57,7 +71,7 @@ Pairway is designed not to hold customer money. Adding a country means adding a 
 | Deposits into and withdrawals from AnomaPay | Public |
 | Payment details while a transfer is being processed | AnomaPay's proving service, temporarily |
 | Customer identity | The licensed partner that checks it |
-| Receipts | Planned: only the people the customer shares them with |
+| Receipts | The people the customer shares them with, showing only the details the customer picks |
 
 Pairway offers confidentiality from competitors, not anonymity from partners or regulators.
 
@@ -69,12 +83,19 @@ Pairway offers confidentiality from competitors, not anonymity from partners or 
 | Create a private address and read its balance | Working |
 | Get a live deposit quote | Working |
 | Build a private transfer, without sending it | Working |
-| Matching and cheapest-route engine | Next |
-| Payment screen | Planned |
-| Small real transfer between our own wallets | Planned |
-| Shareable receipts | Planned |
+| Match payments across several countries | Working, with sample payments |
+| Send in full where matching is not allowed | Working, with simulated wallets |
+| Create fresh private addresses | Working, as a preview: the keys are thrown away |
+| Connect a browser wallet to view balances | Working, tested with a simulated wallet. It cannot sign or send |
+| Show the app in seven languages, chosen by location | Working |
+| Find the cheapest route | Working, with sample rates |
+| Run a payment from start to finish, with refunds | Working, with simulated wallets |
+| Settle between partners | Simulated |
+| Web app for phones and computers | Working |
+| Receipts that reveal only chosen details | Working, signed with a temporary demo key |
+| Real partner quotes | Planned |
 
-## Try the connection check
+## Try it
 
 You need [Node.js](https://nodejs.org/) 22 or later.
 
@@ -82,10 +103,18 @@ You need [Node.js](https://nodejs.org/) 22 or later.
 git clone https://github.com/DDefiBoy/pairway.git
 cd pairway
 npm install --ignore-scripts
-npm run check:anomapay
+npm run dev
 ```
 
-You should see five lines starting with `PASS`. The check uses throwaway keys and never submits a transaction. It does register a throwaway viewing key with AnomaPay's indexer.
+Open the address it prints. Every rate, fee, partner and payment in the app is an invented sample. Wallets and settlement are simulated in your browser. The AnomaPay estimate, token list and connected wallet balances are live, but nothing is sent. Connecting a wallet is optional.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Tests payments, matching, routing, settlement, receipts, languages and the wallet viewer |
+| `npm run check:anomapay` | Checks the live AnomaPay connection |
+| `npm run build` | Builds the website into `dist` |
+
+The AnomaPay code uses throwaway keys and cannot submit a transaction. The connection check registers a throwaway viewing key with AnomaPay's indexer.
 
 AnomaPay may be unavailable in some regions. Another builder reports error 451 from US servers.
 

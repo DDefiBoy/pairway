@@ -2,17 +2,22 @@
 
 Submissions close on 15 January 2027 at 23:59 UTC.
 
-1. **Matching and route engine.** Simulated Nigeria and Hong Kong partners, clearly
-   labelled. Match opposite payments, then pick the lowest total cost.
+1. **Matching and route engine.** Simulated partners, clearly labelled. Match opposite
+   payments where allowed, send the rest in full, and pick the lowest total cost.
 2. **Payment screen.** Amount, rate, fee, route and what the recipient gets.
-3. **Private settlement.** Partners settle the difference through AnomaPay. Aim for one
-   small real transfer between wallets we own.
+3. **Private settlement.** Partners settle the difference in a simulation, using test
+   wallets only. AnomaPay provides live fee and time estimates.
 4. **Receipts.** The customer chooses what a bank, accountant or auditor can see.
-5. **Submission.** Code link, live app, X post and video.
+5. **Wallet.** Fresh private addresses, every token AnomaPay supports, and read-only
+   balances from any browser wallet that follows the EIP-6963 standard.
+6. **Language.** Chosen from the device's time zone, with a picker. Native speakers must
+   check the translations.
+7. **Submission.** Code link, live app, X post and video.
 
 ## Open questions
 
 - Does Anoma allow commercial products built with its SDK?
-- Which licensed partners would quote us rates?
+- Which licensed partners would quote us rates? Ask Nium first, then Thunes.
+- Can licensed partners offset between themselves in Hong Kong?
 - Does a lawyer agree with the partner structure?
 - What is the final name?
