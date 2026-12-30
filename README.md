@@ -4,7 +4,7 @@
 
 Pairway is payment routing software for trade between Africa and Asia. It finds the cheapest route, matches opposite payments where the rules allow it, and lets partners settle privately through [AnomaPay](https://anomapay.app/) on BNB Chain.
 
-![The Pairway send screen: a payment from Nigeria to Hong Kong, with its cost, arrival time and rate](docs/screenshot.png)
+![The first step of a payment: a merchant in Nigeria pays in naira and a supplier in China gets yuan](docs/screenshot.png)
 
 **[Try the live demo](https://ddefiboy.github.io/pairway/)**
 
@@ -21,7 +21,7 @@ A trader in Lagos buys stock from a supplier in Asia. Today they face two proble
 
 ## What customers see
 
-Something that feels like a local bank app. They pay in their own money, see the full cost and rate, and the recipient gets local money. Crypto does part of the work in the background, and customers never have to touch it. A **Behind the scenes** page shows that part.
+Three steps: say how much the supplier needs, say who to pay, then pay by normal bank transfer. A merchant pays in naira, the supplier gets yuan, and every fee is shown first. Bank transfers are simulated in the demo. Crypto does part of the work in the background, and customers never have to touch it. A **Behind the scenes** page shows that part.
 
 The app picks a language from the device's time zone, without asking for location or sending it anywhere: English, Simplified Chinese, Traditional Chinese, Hindi, Urdu, Vietnamese or Swahili. People can change it at any time. The translations are machine-made and still need checking by native speakers.
 

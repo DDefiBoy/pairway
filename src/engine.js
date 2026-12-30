@@ -99,7 +99,7 @@ export function quote({ from, to, sendMinor, payments, countries, routes, pairwa
   for (const [code, amount] of [[from, () => sendMinor], [to, () => fromUsd(gross, countries[to].currency)]]) {
     const { maxMinor, name, currency } = countries[code];
     if (maxMinor && amount() > maxMinor) {
-      throw new RangeError(`${name} allows up to ${currency.code} ${format(maxMinor, currency.decimals)} per payment.`);
+      throw new RangeError(`${name} allows up to ${currency.symbol}${format(maxMinor, currency.decimals)} per payment.`);
     }
   }
 

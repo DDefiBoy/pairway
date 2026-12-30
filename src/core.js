@@ -100,6 +100,28 @@ export class Pairway {
   /** Prices a payment without holding it. Good for showing costs while someone types. */
   preview({ from, to, sendMinor }) { return this.#price(from, to, sendMinor); }
 
+  /** Finds the smallest payment that delivers at least this much. */
+  previewReceive({ from, to, receiveMinor }) {
+    if (receiveMinor <= 0n) throw new RangeError("Enter an amount above zero.");
+    const price = sendMinor => {
+      try {
+        return this.#price(from, to, sendMinor);
+      } catch (error) {
+        if (/too small/.test(error.message)) return null; // not enough yet
+        throw error;
+      }
+    };
+    const enough = q => q !== null && q.receiveMinor >= receiveMinor;
+    let low = 0n;
+    let high = max(1n, fromUsd(toUsd(receiveMinor, this.#currency(to)), this.#currency(from)));
+    while (!enough(price(high))) { low = high; high = (high * 11n) / 10n + 1n; }
+    while (high - low > 1n) {
+      const middle = (low + high) / 2n;
+      if (enough(price(middle))) high = middle; else low = middle;
+    }
+    return price(high);
+  }
+
   /** Holds a price for five minutes. */
   quote({ from, to, sendMinor }) {
     const priced = this.#price(from, to, sendMinor);

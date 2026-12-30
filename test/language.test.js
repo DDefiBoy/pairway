@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { routes, countries } from "../src/sample-data.js";
-import { chooseLanguage, languages } from "../src/ui/language.js";
+import { chooseLanguage, countryHere, languages } from "../src/ui/language.js";
 import { say, sayError, useWords } from "../src/ui/words.js";
 
 const root = new URL("../", import.meta.url);
@@ -25,8 +25,14 @@ test("location decides, unless someone chose a language", () => {
   assert.equal(pick({ timeZone: "Europe/Paris", browser: ["fr"] }), "en");
 });
 
+test("the starting country comes from the time zone", () => {
+  assert.equal(countryHere("Africa/Lagos"), "NG");
+  assert.equal(countryHere("Asia/Shanghai"), "CN");
+  assert.equal(countryHere("Africa/Dar_es_Salaam"), undefined);
+});
+
 test("every text in the app exists in every language", () => {
-  const needed = new Set([...Object.values(countries), ...routes].map(item => item.name));
+  const needed = new Set([...Object.values(countries), ...routes, ...Object.values(countries).map(c => c.currency)].map(item => item.name));
   for (const file of readdirSync(new URL("src/ui/", root))) {
     for (const [, text] of read(`src/ui/${file}`).matchAll(/\bsay\(\s*"((?:[^"\\]|\\.)*)"/g)) needed.add(text);
   }
@@ -37,6 +43,7 @@ test("every text in the app exists in every language", () => {
     "Not given", "Simulated payment. No real money moved."]) needed.add(text);
   needed.delete("Pairway");
   needed.delete("English");
+  needed.delete("0000 0000 00");
   for (const code of codes) {
     const words = load(code);
     assert.deepEqual([...needed].filter(text => !words[text]), [], code);
@@ -55,7 +62,7 @@ test("every language has the same texts and the same blanks to fill", () => {
 
 test("errors are translated, values included", () => {
   useWords(load("vi"));
-  assert.equal(sayError(new Error("India allows up to INR 2,500,000.00 per payment.")), "Ấn Độ cho phép tối đa INR 2,500,000.00 mỗi khoản thanh toán.");
+  assert.equal(sayError(new Error("India allows up to ₹2,500,000.00 per payment.")), "Ấn Độ cho phép tối đa ₹2,500,000.00 mỗi khoản thanh toán.");
   assert.equal(sayError(new Error("Something new")), "Something new");
   assert.equal(say("Something {a}", { a: "$&" }), "Something $&");
   useWords({});

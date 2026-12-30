@@ -7,7 +7,7 @@ import { startLanguage } from "./language.js";
 import { drawNetwork, startNetwork } from "./network.js";
 import { drawPayments } from "./payments.js";
 import { drawReceipt, selectReceipt, startReceipts } from "./receipts.js";
-import { drawSend, startSend } from "./send.js";
+import { drawSend, startAgain, startSend } from "./send.js";
 import { store } from "./store.js";
 import { say } from "./words.js";
 import { openWallet, startWallet } from "./wallet.js";
@@ -47,7 +47,8 @@ startWallet();
 $("reset").addEventListener("click", () => {
   if (!confirm(say("Reset the demo? This clears your test payments."))) return;
   store.reset();
-  $("sent").replaceChildren();
+  startAgain();
+  location.hash = "send";
 });
 store.onChange(draw);
 window.addEventListener("hashchange", showView);

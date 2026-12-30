@@ -8,14 +8,14 @@ const rate = perUsd => usd(perUsd);
 // via: the country whose partner handles this one. fullOnly: payments are never offset.
 // maxMinor: the largest single payment. Sources are in docs/verification.md.
 export const countries = {
-  NG: { name: "Nigeria", region: "africa", partnerBps: 40, currency: { code: "NGN", decimals: 2, perUsd: rate(1400) } },
-  GH: { name: "Ghana", region: "africa", partnerBps: 40, currency: { code: "GHS", decimals: 2, perUsd: rate(12) } },
-  KE: { name: "Kenya", region: "africa", partnerBps: 35, currency: { code: "KES", decimals: 2, perUsd: rate(130) } },
-  HK: { name: "Hong Kong", region: "asia", partnerBps: 20, currency: { code: "HKD", decimals: 2, perUsd: rate(7.8) } },
-  CN: { name: "China", region: "asia", via: "HK", fullOnly: true, currency: { code: "CNY", decimals: 2, perUsd: rate(7.1) } },
-  IN: { name: "India", region: "asia", via: "HK", fullOnly: true, maxMinor: 250_000_000n, currency: { code: "INR", decimals: 2, perUsd: rate(88) } },
-  PK: { name: "Pakistan", region: "asia", via: "HK", fullOnly: true, currency: { code: "PKR", decimals: 2, perUsd: rate(280) } },
-  VN: { name: "Vietnam", region: "asia", via: "HK", fullOnly: true, currency: { code: "VND", decimals: 0, perUsd: rate(26_000) } },
+  NG: { name: "Nigeria", region: "africa", partnerBps: 40, currency: { code: "NGN", symbol: "₦", name: "naira", decimals: 2, perUsd: rate(1400) } },
+  GH: { name: "Ghana", region: "africa", partnerBps: 40, currency: { code: "GHS", symbol: "GH₵", name: "cedi", decimals: 2, perUsd: rate(12) } },
+  KE: { name: "Kenya", region: "africa", partnerBps: 35, currency: { code: "KES", symbol: "KSh ", name: "shillings", decimals: 2, perUsd: rate(130) } },
+  HK: { name: "Hong Kong", region: "asia", partnerBps: 20, currency: { code: "HKD", symbol: "HK$", name: "Hong Kong dollars", decimals: 2, perUsd: rate(7.8) } },
+  CN: { name: "China", region: "asia", via: "HK", fullOnly: true, currency: { code: "CNY", symbol: "¥", name: "yuan", decimals: 2, perUsd: rate(7.1) } },
+  IN: { name: "India", region: "asia", via: "HK", fullOnly: true, maxMinor: 250_000_000n, currency: { code: "INR", symbol: "₹", name: "rupees", decimals: 2, perUsd: rate(88) } },
+  PK: { name: "Pakistan", region: "asia", via: "HK", fullOnly: true, currency: { code: "PKR", symbol: "Rs ", name: "rupees", decimals: 2, perUsd: rate(280) } },
+  VN: { name: "Vietnam", region: "asia", via: "HK", fullOnly: true, currency: { code: "VND", symbol: "₫", name: "dong", decimals: 0, perUsd: rate(26_000) } },
 };
 
 export const pairwayBps = 30;

@@ -17,6 +17,16 @@ const byTimeZone = {
   "Africa/Lagos": "en", "Africa/Accra": "en",
 };
 
+const countryByTimeZone = {
+  "Africa/Lagos": "NG", "Africa/Accra": "GH", "Africa/Nairobi": "KE", "Asia/Hong_Kong": "HK", Hongkong: "HK",
+  "Asia/Kolkata": "IN", "Asia/Calcutta": "IN", "Asia/Karachi": "PK", "Asia/Ho_Chi_Minh": "VN", "Asia/Saigon": "VN",
+};
+const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** The visitor's country, if Pairway serves it. */
+export const countryHere = (timeZone = zone()) =>
+  (byTimeZone[timeZone] === "zh-Hans" ? "CN" : countryByTimeZone[timeZone]);
+
 function fromBrowser(tag) {
   const lower = String(tag).toLowerCase();
   if (/^zh\b/.test(lower)) return /hant|-tw|-hk|-mo/.test(lower) ? "zh-Hant" : "zh-Hans";
@@ -65,7 +75,7 @@ function translatePage() {
 export async function startLanguage() {
   let { code, reason } = chooseLanguage({
     chosen: [new URLSearchParams(location.search).get("lang"), saved()],
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timeZone: zone(),
     browser: navigator.languages,
   });
   if (code !== "en") {

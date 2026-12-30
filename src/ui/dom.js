@@ -19,8 +19,11 @@ export function el(tag, props = {}, ...children) {
 
 export const countryName = code => say(countries[code].name);
 export const codeOf = code => countries[code].currency.code;
-export const amountIn = (minor, code) => format(minor, countries[code].currency.decimals);
-export const money = (minor, code) => `${codeOf(code)} ${amountIn(minor, code)}`;
+export const symbolOf = code => countries[code].currency.symbol;
+export const currencyName = code => say(countries[code].currency.name);
+/** An amount as people write it: no ".00" on whole numbers. */
+export const amountIn = (minor, code) => format(minor, countries[code].currency.decimals).replace(/\.00$/, "");
+export const money = (minor, code) => `${symbolOf(code)}${amountIn(minor, code)}`;
 
 export function duration(minutes) {
   if (minutes < 60) return say("{n} minutes", { n: minutes });

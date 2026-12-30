@@ -1,26 +1,23 @@
+// Paying a supplier in three steps: how much, who, then pay.
 import { customer } from "../core.js";
 import { format, fromUsd, parseAmount } from "../money.js";
-import { hubOf } from "../engine.js";
 import { countries } from "../sample-data.js";
-import { $, amountIn, codeOf, countryName, duration, el, money, percent } from "./dom.js";
+import { $, amountIn, codeOf, countryName, currencyName, duration, el, money, percent, symbolOf } from "./dom.js";
+import { countryHere } from "./language.js";
 import { store } from "./store.js";
 import { say, sayError } from "./words.js";
 
-const sampleRecipients = { NG: "Lagos Sesame Co", GH: "Accra Cocoa Works", KE: "Nairobi Tea Exporters", HK: "Kowloon Parts Ltd",
-  CN: "Yiwu Lighting Co", IN: "Surat Textile House", PK: "Sialkot Sports Goods", VN: "Saigon Coffee Traders" };
+// Invented suppliers, and a typical order size for each country.
+const examples = {
+  NG: ["Lagos Sesame Co", "4,000,000"], GH: ["Accra Cocoa Works", "35,000"], KE: ["Nairobi Tea Exporters", "350,000"],
+  HK: ["Kowloon Parts Ltd", "20,000"], CN: ["Yiwu Lighting Co", "20,000"], IN: ["Surat Textile House", "250,000"],
+  PK: ["Sialkot Sports Goods", "800,000"], VN: ["Saigon Coffee Traders", "70,000,000"],
+};
+const africa = code => countries[code].region === "africa";
+let typed = "receive"; // the box the merchant filled in; the other one is worked out
 let preview = null;
-
-function fillDestinations(wanted = $("to").value) {
-  const region = countries[$("from").value].region;
-  const codes = Object.keys(countries).filter(code => countries[code].region !== region);
-  $("to").replaceChildren(...codes.map(code => new Option(countryName(code), code)));
-  if (codes.includes(wanted)) $("to").value = wanted;
-}
-
-function suggestRecipient() {
-  const current = $("recipient").value;
-  if (!current || Object.values(sampleRecipients).includes(current)) $("recipient").value = sampleRecipients[$("to").value];
-}
+let held = null;
+let step = 1;
 
 /**
  * Draws the payment as light: warm on the African side, blue on the Asian side.
@@ -52,7 +49,8 @@ function beam(q) {
   const figure = el("figure", { class: `beam ${countries[q.from].region}` });
   // Built only from the numbers above, never from anything typed in.
   figure.innerHTML = `<svg viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true" fill="#fff">${shapes.join("")}</svg>`;
-  figure.append(el("figcaption", {}, el("span", {}, countryName(q.from)), el("span", {}, countryName(q.to))));
+  const end = (code, amount) => el("span", {}, `${countryName(code)} `, el("b", {}, amount));
+  figure.append(el("figcaption", {}, end(q.from, money(q.sendMinor, q.from)), end(q.to, money(q.receiveMinor, q.to))));
   return figure;
 }
 
@@ -65,63 +63,74 @@ function realRate(q) {
   const sent = q.sendMinor * scale(q.to);
   const received = q.receiveMinor * scale(q.from);
   const [one, other, top, bottom] = sent > received ? [q.to, q.from, sent, received] : [q.from, q.to, received, sent];
-  return `${codeOf(one)} 1 = ${codeOf(other)} ${format((top * 100n) / bottom)}`;
+  return `${symbolOf(one)}1 = ${symbolOf(other)}${format((top * 100n) / bottom)}`;
 }
 
-/** The payment in three steps, as the customer sees it. */
-function steps(q) {
-  const quiet = !q.route || q.route.viaPool;
-  const amount = money(q.receiveMinor, q.to);
-  return el("ol", { class: "steps plain card" }, ...[
-    [say("You pay in {currency}", { currency: codeOf(q.from) }), say("Our partner in {country} receives it.", { country: countryName(hubOf(countries, q.from)) })],
-    quiet
-      ? [say("We move it quietly"), say("Crypto works in the background. You never have to touch it.")]
-      : [say("We take the cheapest route"), say("This time it is: {route}.", { route: say(q.route.name) })],
-    [say("They get {currency}", { currency: codeOf(q.to) }), say("{amount} arrives in their local money.", { amount })],
-  ].map(([title, text]) => el("li", {}, el("strong", {}, title), el("p", {}, text))));
+const pairs = rows => rows.flatMap(([name, value]) => [el("dt", {}, name), el("dd", {}, value)]);
+
+function drawRoutes(q) {
+  $("routes").replaceChildren(...q.options.filter(option => option.route).map((option, i) =>
+    el("li", { class: i === 0 ? "best" : "" },
+      el("span", {}, say(option.route.name), i === 0 && el("em", {}, say("Cheapest"))),
+      el("span", {}, duration(option.minutes)), el("b", {}, costIn(option.cost, q.from)))));
+  $("compare").hidden = !q.route;
 }
 
-function drawJourney(q) {
-  const pill = (value, label, id = "") => el("div", { class: "pill" }, el("div", {}, el("strong", { id }, value), el("span", {}, label)));
-  $("journey").replaceChildren(...[
-    el("div", { class: "glass" }, beam(q)),
-    el("div", { class: "facts" },
-      pill(costIn(q.cost, q.from), say("total cost"), "total-cost"),
-      pill(duration(q.minutes), say("to arrive")),
-      pill(realRate(q), say("rate after all fees"))),
-    steps(q),
-    q.route && el("div", { class: "routes card" },
-      el("h3", {}, say("Routes compared")),
-      el("ol", { class: "plain" }, ...q.options.map((option, i) =>
-        el("li", { class: i === 0 ? "best" : "" },
-          el("span", {}, say(option.route.name), i === 0 && el("em", {}, say("Cheapest"))),
-          el("span", {}, duration(option.minutes)), el("b", {}, costIn(option.cost, q.from)))))),
-  ].filter(Boolean));
-}
-
+/** Prices what was typed and fills in the other box. */
 export function drawSend() {
   const from = $("from").value;
   const to = $("to").value;
-  const balance = store.app.ledger.balance(customer(from), codeOf(from));
-  $("send-code").textContent = codeOf(from);
-  $("receive-code").textContent = codeOf(to);
-  $("wallet").textContent = money(balance, from);
+  $("pay-symbol").textContent = symbolOf(from);
+  $("receive-symbol").textContent = symbolOf(to);
+  $("in-short").textContent = say("You pay in {from}. They get {to}.", { from: currencyName(from), to: currencyName(to) });
+  const other = typed === "receive" ? "amount" : "receive";
+  const limit = store.app.ledger.balance(customer(from), codeOf(from));
   let problem = "";
+  preview = null;
   try {
-    const sendMinor = parseAmount($("amount").value, countries[from].currency.decimals);
-    preview = store.app.preview({ from, to, sendMinor });
-    if (sendMinor > balance) problem = say("Your balance is only {amount}.", { amount: money(balance, from) });
+    if (typed === "receive") {
+      const receiveMinor = parseAmount($("receive").value, countries[to].currency.decimals);
+      preview = store.app.previewReceive({ from, to, receiveMinor });
+    } else {
+      preview = store.app.preview({ from, to, sendMinor: parseAmount($("amount").value, countries[from].currency.decimals) });
+    }
+    if (preview.sendMinor > limit) problem = say("The most you can send in this demo is {amount}.", { amount: money(limit, from) });
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
-    preview = null;
     problem = sayError(error);
   }
   $("quote-error").textContent = problem;
-  $("add").disabled = Boolean(problem);
-  $("receive").textContent = preview ? amountIn(preview.receiveMinor, to) : "0.00";
-  $("arrival").textContent = preview ? say("About {time}", { time: duration(preview.minutes) }) : "";
-  if (preview) drawJourney(preview);
-  else $("journey").replaceChildren(el("p", { class: "empty" }, say("Enter an amount to see its route and cost.")));
+  $("next").disabled = Boolean(problem);
+  $(other).value = !preview ? "" : other === "amount" ? amountIn(preview.sendMinor, from) : amountIn(preview.receiveMinor, to);
+  $("included").textContent = preview && !problem
+    ? say("All fees included: {amount}. Arrives in about {time}.", { amount: costIn(preview.cost, from), time: duration(preview.minutes) }) : "";
+  if (preview) drawRoutes(preview);
+  else $("compare").hidden = true;
+  if (step < 3) $("journey").replaceChildren(...(preview ? [el("div", { class: "glass" }, beam(preview))] : []));
+}
+
+function show(next) {
+  step = next;
+  for (let n = 1; n <= 4; n++) $(`step-${n}`).hidden = n !== step;
+  $("progress").hidden = step === 4;
+  $("progress").value = step;
+  $("step-text").textContent = step < 4 ? say("Step {n} of 3", { n: step }) : "";
+  $(`step-${step}`).querySelector("h2").focus();
+}
+
+/** Holds a price and shows everything the merchant is agreeing to. */
+function review() {
+  const { from, to, sendMinor } = preview;
+  held = store.update(app => app.quote({ from, to, sendMinor }));
+  $("review").replaceChildren(...pairs([
+    [say("Supplier"), $("recipient").value.trim()],
+    [say("Supplier gets"), money(held.receiveMinor, to)],
+    [say("You pay"), money(held.sendMinor, from)],
+    [say("Fees included"), costIn(held.cost, from)],
+    [say("Rate"), realRate(held)],
+    [say("Arrives"), say("About {time}", { time: duration(held.minutes) })],
+  ]));
+  $("pay-title").textContent = say("Send {amount} from your bank to this account", { amount: money(held.sendMinor, from) });
 }
 
 /** If a payment is waiting for cash, settles in the background so the customer never has to. */
@@ -129,51 +138,109 @@ function sendAndFinish(app, request) {
   const { id } = app.send(request);
   const find = () => app.payments.find(p => p.id === id);
   if (find().status === "waiting") {
-    try { app.settle(); } catch { /* it stays in Payments as processing, where it can be refunded */ }
+    try { app.settle(); } catch { /* it stays in My payments as processing, where it can be refunded */ }
   }
   return find();
 }
 
-function send(event, openReceipt) {
-  event.preventDefault();
-  drawSend();
-  if (!preview || $("add").disabled) return;
-  const { from, to, sendMinor } = preview;
+function pay(openReceipt) {
+  $("pay-error").textContent = "";
+  let payment;
   try {
-    const payment = store.update(app => sendAndFinish(app, {
-      quoteId: app.quote({ from, to, sendMinor }).id,
-      requestId: crypto.randomUUID(),
+    payment = store.update(app => sendAndFinish(app, {
+      quoteId: held.id,
+      requestId: held.id, // pressing the button twice can never pay twice
       recipientName: $("recipient").value.trim(),
       invoice: $("invoice").value.trim(),
     }));
-    const name = payment.recipientName || countryName(to);
-    const paid = payment.status === "paid";
-    $("sent").replaceChildren(
-      el("div", {}, el("strong", {}, paid ? say("{name} received {amount}", { name, amount: money(payment.receiveMinor, to) }) : say("{id} is on its way", payment)),
-        el("p", {}, paid ? say("{id} is complete in the simulation.", payment) : say("We will finish it as soon as the money is ready."))),
-      el("button", { type: "button", class: "secondary", onclick: () => openReceipt(payment.id) }, say("View receipt")));
   } catch (error) {
-    $("quote-error").textContent = sayError(error);
+    if (/price/.test(error.message)) {
+      review();
+      $("pay-error").textContent = say("The price was updated. Check it and try again.");
+    } else $("pay-error").textContent = sayError(error);
+    return;
   }
+  const paid = payment.status === "paid";
+  const country = countryName(payment.to);
+  const name = payment.recipientName;
+  $("done-title").textContent = paid ? say("Payment complete") : say("Payment on its way");
+  $("track").replaceChildren(
+    el("li", { class: "done" }, say("We received your {amount}", { amount: money(payment.sendMinor, payment.from) })),
+    el("li", { class: "done" }, held.route && !held.route.viaPool ? say("Sent to {country}", { country }) : say("Moved privately to {country}", { country })),
+    el("li", { class: paid ? "done" : "" }, paid ? say("{name} was paid {amount}", { name, amount: money(payment.receiveMinor, payment.to) }) : say("Waiting to pay {name}", { name })));
+  $("real-time").textContent = say("This demo finishes at once. A real payment would take about {time}.", { time: duration(held.minutes) });
+  $("view-receipt").onclick = () => openReceipt(payment.id);
+  $("journey").replaceChildren(el("div", { class: "glass" }, beam(held)));
+  show(4);
+}
+
+function fillCountries() {
+  const label = code => `${countryName(code)} (${symbolOf(code).trim()})`;
+  const codes = Object.keys(countries);
+  const option = code => new Option(label(code), code);
+  if (!$("from").options.length) {
+    $("from").replaceChildren(...codes.map(option));
+    $("from").value = countryHere() ?? "NG";
+  }
+  const before = $("to").value;
+  const possible = codes.filter(code => africa(code) !== africa($("from").value));
+  $("to").replaceChildren(...possible.map(option));
+  $("to").value = possible.includes(before) ? before : africa($("from").value) ? "CN" : "NG";
+  return $("to").value !== before;
+}
+
+const clearSupplier = () => { for (const id of ["recipient", "bank", "account", "invoice"]) $(id).value = ""; };
+
+function useTypicalAmount() {
+  if (typed === "receive") $("receive").value = examples[$("to").value][1];
 }
 
 export function startSend(openReceipt) {
-  $("from").replaceChildren(...Object.keys(countries).map(code => new Option(countryName(code), code)));
-  fillDestinations();
-  suggestRecipient();
-  const redraw = () => { suggestRecipient(); drawSend(); };
-  $("from").addEventListener("change", () => { fillDestinations(); redraw(); });
-  $("to").addEventListener("change", redraw);
-  $("amount").addEventListener("input", drawSend);
-  $("amount").addEventListener("blur", () => {
-    if (preview) $("amount").value = amountIn(preview.sendMinor, $("from").value).replace(/\.00$/, "");
+  fillCountries();
+  useTypicalAmount();
+  $("step-text").textContent = say("Step {n} of 3", { n: 1 });
+  $("from").addEventListener("change", () => {
+    if (fillCountries()) { useTypicalAmount(); clearSupplier(); }
+    drawSend();
   });
-  $("swap").addEventListener("click", () => {
-    const [from, to, receive] = [$("from").value, $("to").value, preview?.receiveMinor];
-    $("from").value = to;
-    fillDestinations(from);
-    if (receive) $("amount").value = amountIn(receive, to);
-    redraw();
+  $("to").addEventListener("change", () => { useTypicalAmount(); clearSupplier(); drawSend(); });
+  $("receive").addEventListener("input", () => { typed = "receive"; drawSend(); });
+  $("amount").addEventListener("input", () => { typed = "amount"; drawSend(); });
+
+  $("step-1").addEventListener("submit", event => {
+    event.preventDefault();
+    if (preview && !$("next").disabled) show(2);
   });
-  $("quote-form").addEventListener("submit", event => send(event, openReceipt));
+  $("example").addEventListener("click", () => {
+    $("recipient").value = examples[$("to").value][0];
+    $("bank").value = say("Demo bank");
+    $("account").value = "0000 1234 5678";
+    $("invoice").value = "INV-2041";
+    $("supplier-error").textContent = "";
+  });
+  $("step-2").addEventListener("submit", event => {
+    event.preventDefault();
+    const missing = ["recipient", "bank", "account"].find(id => !$(id).value.trim());
+    $("supplier-error").textContent = missing ? say("Enter the supplier's name, bank and account number.") : "";
+    if (missing) { $(missing).focus(); return; }
+    review();
+    show(3);
+  });
+  $("step-3").addEventListener("submit", event => { event.preventDefault(); pay(openReceipt); });
+  for (const button of document.querySelectorAll(".back")) button.addEventListener("click", () => {
+    $("pay-error").textContent = "";
+    show(step - 1);
+    drawSend();
+  });
+  $("again").addEventListener("click", startAgain);
+}
+
+/** Back to an empty first step. */
+export function startAgain() {
+  typed = "receive";
+  useTypicalAmount();
+  clearSupplier();
+  $("pay-error").textContent = "";
+  show(1);
+  drawSend();
 }

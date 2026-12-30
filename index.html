@@ -16,11 +16,10 @@
         Pairway
       </a>
       <nav aria-label="Main">
-        <a href="#send">Send</a><a href="#payments">Payments</a><a href="#receipts">Receipts</a>
+        <a href="#send">Pay</a><a href="#payments">My payments</a>
       </nav>
       <div class="tools">
         <select id="language" aria-label="Language"></select>
-        <button id="reset" class="quiet" type="button">Reset demo</button>
       </div>
     </header>
     <div class="notice"><p><strong>Simulation.</strong> Sample rates and invented partners. No real money moves.</p><p id="language-note" hidden>Language chosen from your location. <button id="use-english" type="button" lang="en">English</button></p></div>
@@ -29,41 +28,68 @@
       <section class="view" id="view-send" aria-labelledby="send-title">
         <div class="hero">
           <div class="pitch">
-            <h1 id="send-title">Pay local.<br />Settle <em>quietly.</em></h1>
-            <p>Send money between Africa and Asia as easily as a local transfer. We find the cheapest route and keep it private.</p>
+            <h1 id="send-title">Pay your supplier <em>abroad.</em></h1>
+            <p id="in-short"></p>
+            <ol class="how">
+              <li>Say how much your supplier needs.</li>
+              <li>Tell us where to send it.</li>
+              <li>Pay by normal bank transfer. We do the rest.</li>
+            </ol>
           </div>
-          <form id="quote-form" class="glass" novalidate>
-            <div class="ink">
-              <div class="money-box">
-                <label for="amount">You send</label>
-                <div class="money-row">
-                  <input id="amount" inputmode="decimal" autocomplete="off" value="4,200,000" aria-describedby="quote-error wallet-line" />
-                  <span class="code" id="send-code"></span>
-                </div>
-                <div class="money-foot">
-                  <select id="from" aria-label="Sending country"></select>
-                  <span id="wallet-line">Balance: <span id="wallet"></span></span>
-                </div>
-              </div>
-              <button id="swap" class="swap" type="button" aria-label="Swap direction">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15l-4-4M16 20V5l4 4" /></svg>
-              </button>
-              <div class="money-box">
-                <span class="box-label">They get</span>
-                <div class="money-row"><output id="receive" for="amount from to"></output><span class="code" id="receive-code"></span></div>
-                <div class="money-foot"><select id="to" aria-label="Receiving country"></select><span id="arrival"></span></div>
-              </div>
-              <p id="quote-error" class="error" role="alert"></p>
+          <div class="glass"><div class="ink flow">
+            <div class="flow-top"><span id="step-text" role="status"></span><progress id="progress" max="3" value="1" aria-labelledby="step-text"></progress></div>
+
+            <form id="step-1" novalidate>
+              <h2 tabindex="-1">How much do you need to pay?</h2>
               <div class="pair">
-                <label>Recipient <input id="recipient" autocomplete="off" maxlength="80" /></label>
-                <label>Invoice number <input id="invoice" autocomplete="off" maxlength="40" value="INV-2041" /></label>
+                <label>You are in <select id="from"></select></label>
+                <label>Supplier is in <select id="to"></select></label>
               </div>
-              <button id="add" class="primary light" type="submit">Send money</button>
+              <div class="money-box"><label for="receive">Supplier gets</label>
+                <div class="money-row"><span class="symbol" id="receive-symbol"></span><input id="receive" inputmode="decimal" autocomplete="off" aria-describedby="quote-error" /></div></div>
+              <div class="money-box"><label for="amount">You pay</label>
+                <div class="money-row glow"><span class="symbol" id="pay-symbol"></span><input id="amount" inputmode="decimal" autocomplete="off" aria-describedby="quote-error included" /></div></div>
+              <p id="included" class="hint"></p>
+              <p id="quote-error" class="error" role="alert"></p>
+              <button id="next" class="primary light" type="submit">Continue</button>
+              <details id="compare"><summary>Compare prices</summary><ol id="routes" class="plain"></ol></details>
+            </form>
+
+            <form id="step-2" novalidate hidden>
+              <h2 tabindex="-1">Who are you paying?</h2>
+              <p class="hint">This is a demo. Do not enter real bank details. <button id="example" class="link" type="button">Fill in an example</button></p>
+              <label>Supplier name <input id="recipient" autocomplete="off" maxlength="80" /></label>
+              <label>Supplier's bank <input id="bank" autocomplete="off" maxlength="80" /></label>
+              <label>Account number <input id="account" inputmode="numeric" autocomplete="off" maxlength="40" /></label>
+              <label>Invoice number (optional) <input id="invoice" autocomplete="off" maxlength="40" /></label>
+              <p id="supplier-error" class="error" role="alert"></p>
+              <button class="primary light" type="submit">Continue</button>
+              <button class="link back" type="button">Back</button>
+            </form>
+
+            <form id="step-3" novalidate hidden>
+              <h2 tabindex="-1">Check and pay</h2>
+              <dl id="review"></dl>
+              <div class="money-box">
+                <strong id="pay-title"></strong>
+                <dl><dt>Bank</dt><dd>Demo bank</dd><dt>Account number</dt><dd>0000 0000 00</dd></dl>
+                <p class="hint">Demo account. Do not send real money.</p>
+              </div>
+              <p class="hint">We hold this price for 5 minutes.</p>
+              <p id="pay-error" class="error" role="alert"></p>
+              <button id="paid" class="primary light" type="submit">I have sent the money</button>
+              <button class="link back" type="button">Back</button>
+            </form>
+
+            <div id="step-4" hidden>
+              <h2 id="done-title" tabindex="-1"></h2>
+              <ol id="track" class="plain"></ol>
+              <p id="real-time" class="hint"></p>
+              <button id="view-receipt" class="primary light" type="button">View receipt</button>
+              <button id="again" class="link" type="button">Pay another supplier</button>
             </div>
-          </form>
+          </div></div>
         </div>
-        <div id="sent" class="sent" role="status"></div>
-        <h2 id="journey-title">How this payment travels</h2>
         <div id="journey"></div>
       </section>
 
@@ -75,6 +101,7 @@
         <p id="settle-status" class="status" role="status"></p>
         <div class="glass"><div id="summary" class="ink"></div></div>
         <p class="more small">Opposite payments cancel out, except for China, India, Pakistan and Vietnam. Those are always sent in full.</p>
+        <div class="card about"><h2>What AnomaPay does</h2><p>AnomaPay moves the money between our partners without showing the public who paid whom, or how much. This demo only simulates that move. The speed and cost check is live.</p></div>
         <div class="two">
           <div class="card">
             <h2>Settlement speed and cost</h2>
@@ -112,7 +139,7 @@
       </section>
 
       <section class="view" id="view-payments" aria-labelledby="payments-title" hidden>
-        <div class="view-head"><div><h1 id="payments-title">Payments</h1><p>Every payment you have sent.</p></div></div>
+        <div class="view-head"><div><h1 id="payments-title">My payments</h1><p>Every payment you have sent.</p></div><a href="#receipts">Check a receipt</a></div>
         <p id="payments-status" class="status" role="status"></p>
         <ul id="payments" class="plain card"></ul>
       </section>
@@ -139,7 +166,7 @@
         </div>
       </section>
     </main>
-    <footer><p>Crypto works quietly in the background, through AnomaPay on BNB Chain.</p><a href="#network">Behind the scenes</a></footer>
+    <footer><p>Crypto works quietly in the background, through AnomaPay on BNB Chain.</p><div><a href="#network">Behind the scenes</a><button id="reset" class="link" type="button">Reset demo</button></div></footer>
     <script type="module" src="/src/ui/app.js"></script>
   </body>
 </html>

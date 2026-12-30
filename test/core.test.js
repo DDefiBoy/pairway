@@ -165,9 +165,25 @@ test("settling works when each partner needs the other's money first", () => {
 
 test("India's limit applies in both directions", () => {
   const app = new Pairway(config);
-  assert.throws(() => app.preview({ from: "KE", to: "IN", sendMinor: minor("KE", 28_500) }), /India allows up to INR 2,500,000.00/);
+  assert.throws(() => app.preview({ from: "KE", to: "IN", sendMinor: minor("KE", 28_500) }), /India allows up to ₹2,500,000.00/);
   assert.throws(() => app.preview({ from: "IN", to: "KE", sendMinor: 250_000_001n }), /India allows/);
   app.preview({ from: "IN", to: "KE", sendMinor: 250_000_000n });
+});
+
+test("a merchant can ask for the amount the supplier must receive", () => {
+  const app = new Pairway(config);
+  for (const { from, to, sendMinor } of openingOrders) send(app, from, to, sendMinor);
+  for (const [from, to] of [["NG", "CN"], ["GH", "HK"], ["KE", "VN"], ["NG", "HK"], ["CN", "NG"], ["PK", "KE"]]) {
+    for (const dollars of [1, 37, 2_800, 9_999, 25_000]) {
+      const receiveMinor = minor(to, dollars);
+      const q = app.previewReceive({ from, to, receiveMinor });
+      assert.ok(q.receiveMinor >= receiveMinor, `${from}-${to} ${dollars}`);
+      const less = app.preview({ from, to, sendMinor: q.sendMinor - 1n });
+      assert.ok(less.receiveMinor < receiveMinor, `${from}-${to} ${dollars} is not the smallest`);
+    }
+  }
+  assert.throws(() => app.previewReceive({ from: "KE", to: "IN", receiveMinor: 250_000_001n }), /India allows/);
+  assert.throws(() => app.previewReceive({ from: "NG", to: "CN", receiveMinor: 0n }), /above zero/);
 });
 
 test("random activity: money balances, wallets stay positive, partners stay whole", () => {

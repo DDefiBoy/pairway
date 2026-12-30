@@ -4,7 +4,8 @@ Submissions close on 15 January 2027 at 23:59 UTC.
 
 1. **Matching and route engine.** Simulated partners, clearly labelled. Match opposite
    payments where allowed, send the rest in full, and pick the lowest total cost.
-2. **Payment screen.** Amount, rate, fee, route and what the recipient gets.
+2. **Payment screen.** Three steps in familiar currencies: how much, who, then pay by
+   bank transfer.
 3. **Private settlement.** Partners settle the difference in a simulation, using test
    wallets only. AnomaPay provides live fee and time estimates.
 4. **Receipts.** The customer chooses what a bank, accountant or auditor can see.
