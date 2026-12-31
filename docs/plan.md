@@ -17,7 +17,7 @@ Submissions close on 15 January 2027 at 23:59 UTC.
 
 ## Open questions
 
-- Does Anoma allow commercial products built with its SDK?
+- Does Anoma allow commercial products built with its SDK? Asked by email on 31 December 2026.
 - AnomaPay has no test network (checked 31 December 2026), so the demo moves test tokens only.
 - Which licensed partners would quote us rates? PhotonPay was emailed on 31 December 2026. Reap is the backup.
 - Can licensed partners offset between themselves in Hong Kong?

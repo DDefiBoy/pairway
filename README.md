@@ -2,7 +2,7 @@
 
 **Pay local, receive local. Partners settle privately, by the cheapest route.**
 
-Pairway is payment routing software for trade between Africa and Asia. It finds the cheapest route, matches opposite payments where the rules allow it, and lets partners settle privately through [AnomaPay](https://anomapay.app/) on BNB Chain.
+Pairway is payment routing software for trade between Africa and Asia. It compares routes, matches opposite payments where the rules allow it, and lets partners settle privately through [AnomaPay](https://anomapay.app/) on BNB Chain.
 
 ![The first step of a payment: a merchant in Nigeria pays in naira and a supplier in China gets yuan](docs/screenshot.png)
 
@@ -37,7 +37,19 @@ flowchart LR
     D -->|Pays out in local currency| F[Supplier in Asia]
 ```
 
-**Example, with made-up numbers**
+### Where AnomaPay fits
+
+AnomaPay is the private layer between partners. When one partner owes another, Pairway plans that payment as a USDT transfer inside AnomaPay on BNB Chain, so the public cannot see who paid whom or how much. Merchants and suppliers only ever see their own currency.
+
+| Uses AnomaPay's live service | Simulated |
+|---|---|
+| Fee and time estimates for a settlement | Moving the money between partners |
+| The list of supported tokens | Partners and their balances |
+| Fresh private addresses, made with its SDK | |
+
+The live check builds and signs a real private transfer but never submits it, because AnomaPay has no test network. The code is in [`src/anomapay.js`](src/anomapay.js).
+
+### Matching: an example with made-up numbers
 
 | | Amount |
 |---|---|
@@ -51,6 +63,17 @@ flowchart LR
 Payments to or from **China, India, Pakistan and Vietnam** are never matched. India and China restrict payment firms from offsetting payments, and we treat Pakistan and Vietnam the same way until a lawyer confirms. The full amount goes to the Hong Kong partner, which pays the recipient. [Sources](docs/verification.md#offsetting-by-country).
 
 Trade is rarely balanced, so matching will not cover everything. Pairway compares routes for the rest and shows the full cost before the customer pays, even when a bank is cheaper than a stablecoin.
+
+### What a payment costs
+
+For a supplier in China to get ¥20,000, a merchant in Nigeria pays about ₦4,524,562 in the demo:
+
+| | |
+|---|---|
+| ¥20,000 at market rates | ₦4,461,276 |
+| All fees, about 1.4% | ₦63,286 |
+
+Naira, cedi and shillings use the market rate, which is usually easier to get than a bank's rate but costs more: about 7% more in Nigeria on 31 December 2026. A merchant whose own bank sells them dollars may pay less there, and the app says so. [Sources and estimates](docs/prices.md).
 
 ## Who does what
 
@@ -106,7 +129,7 @@ npm install --ignore-scripts
 npm run dev
 ```
 
-Open the address it prints. Rates and most fees are [published prices](docs/prices.md) from 31 December 2026. Partners and payments are simulated. Wallets and settlement are simulated in your browser. The AnomaPay estimate, token list and connected wallet balances are live, but nothing is sent. Connecting a wallet is optional.
+Open the address it prints. Rates and most fees are [published prices](docs/prices.md) from 31 December 2026. Partners, payments and settlement are simulated in your browser. The AnomaPay estimate, token list and connected wallet balances are live, but nothing is sent. Connecting a wallet is optional.
 
 | Command | What it does |
 |---|---|
@@ -122,9 +145,11 @@ AnomaPay may be unavailable in some regions. Another builder reports error 451 f
 
 - Licensed partners must be signed in each country. None are signed yet.
 - A lawyer must confirm the structure, including whether Pairway itself needs a licence.
-- Anoma must confirm that commercial products can use AnomaPay.
+- Anoma must confirm that commercial products can use AnomaPay. We asked on 31 December 2026.
+- Exchange rates must be live, and each partner must confirm which rate it may use.
 
 ## Learn more
 
+- [Where the prices come from](docs/prices.md)
 - [What we checked, with sources](docs/verification.md)
 - [Build plan](docs/plan.md)

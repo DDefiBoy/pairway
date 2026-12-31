@@ -1,6 +1,6 @@
 # What we checked
 
-Checked on 30 December 2026.
+Checked on 30 and 31 December 2026.
 
 ## AnomaPay
 
@@ -39,6 +39,8 @@ This is why matching comes first: matched payments need no stablecoin purchase.
 For the rest, Pairway should compare every route and show the full cost,
 including when a bank route is cheaper.
 
+The demo uses market rates from 31 December 2026, listed in [prices.md](prices.md).
+
 We have no live partner quotes yet, so savings must not be claimed as fact.
 
 ## Rules
@@ -52,7 +54,7 @@ This is not legal advice. A lawyer must confirm the structure.
   outside the mainland, for example in Hong Kong. Matching yuan against African currencies
   may itself be regulated as foreign exchange.
 - **AnomaPay:** its app terms prohibit commercial use. Ask Anoma whether this
-  covers products built with the SDK.
+  covers products built with the SDK. Asked by email on 31 December 2026.
 
 ## Offsetting by country
 
