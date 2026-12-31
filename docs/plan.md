@@ -18,6 +18,7 @@ Submissions close on 15 January 2027 at 23:59 UTC.
 ## Open questions
 
 - Does Anoma allow commercial products built with its SDK?
+- AnomaPay has no test network (checked 31 December 2026), so the demo moves test tokens only.
 - Which licensed partners would quote us rates? Ask Nium first, then Thunes.
 - Can licensed partners offset between themselves in Hong Kong?
 - Does a lawyer agree with the partner structure?

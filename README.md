@@ -21,7 +21,7 @@ A trader in Lagos buys stock from a supplier in Asia. Today they face two proble
 
 ## What customers see
 
-Three steps: say how much the supplier needs, say who to pay, then pay by normal bank transfer. A merchant pays in naira, the supplier gets yuan, and every fee is shown first. Bank transfers are simulated in the demo. Crypto does part of the work in the background, and customers never have to touch it. A **Behind the scenes** page shows that part.
+Three steps: say how much the supplier needs, say who to pay, then pay by normal bank transfer. A merchant pays in naira, the supplier gets yuan, and every fee is shown first. Bank transfers are simulated in the demo. Crypto does part of the work in the background, and customers never have to touch it. A behind-the-scenes page shows that part. It is hidden from visitors, and judges get a private link with the submission.
 
 The app picks a language from the device's time zone, without asking for location or sending it anywhere: English, Simplified Chinese, Traditional Chinese, Hindi, Urdu, Vietnamese or Swahili. People can change it at any time. The translations are machine-made and still need checking by native speakers.
 

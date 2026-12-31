@@ -5,6 +5,7 @@ import "../style.css";
 import { $ } from "./dom.js";
 import { startLanguage } from "./language.js";
 import { drawNetwork, startNetwork } from "./network.js";
+import { checkOwner, isOwner } from "./owner.js";
 import { drawPayments } from "./payments.js";
 import { drawReceipt, selectReceipt, startReceipts } from "./receipts.js";
 import { drawSend, startAgain, startSend } from "./send.js";
@@ -13,11 +14,12 @@ import { say } from "./words.js";
 import { openWallet, startWallet } from "./wallet.js";
 
 const views = ["send", "network", "wallet", "payments", "receipts"];
+const ownerOnly = ["network", "wallet"];
 
 function showView() {
   const name = location.hash.slice(1);
   if (name === "main") return; // the skip link
-  const view = views.includes(name) ? name : "send";
+  const view = views.includes(name) && (isOwner() || !ownerOnly.includes(name)) ? name : "send";
   for (const other of views) $(`view-${other}`).hidden = other !== view;
   for (const link of document.querySelectorAll("nav a")) {
     if (link.hash === `#${view}`) link.setAttribute("aria-current", "page");
@@ -51,6 +53,7 @@ $("reset").addEventListener("click", () => {
   location.hash = "send";
 });
 store.onChange(draw);
-window.addEventListener("hashchange", showView);
+window.addEventListener("hashchange", async () => { await checkOwner(); showView(); });
+await checkOwner();
 draw();
 showView();

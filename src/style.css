@@ -96,7 +96,7 @@ progress { appearance: none; width: 130px; height: 6px; border: 0; border-radius
 .flow dl { margin: 0; font-size: .98rem; } .flow dt { color: var(--pale); } .flow .money-box dl { margin: 10px 0; } #pay-title { font-weight: 600; }
 summary { cursor: pointer; color: var(--pale); font-size: .92rem; min-height: 32px; }
 #track { display: grid; gap: 16px; margin: 6px 0; } #track li { display: flex; align-items: center; gap: 14px; font-size: 1.05rem; } #track li::before { content: ""; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #8a8a8a; } #track .done::before { content: "✓"; display: grid; place-items: center; border-color: #f5a14f; background: #f5a14f; color: #1c1c1c; font-weight: 700; }
-footer div { display: flex; align-items: center; gap: 18px; } footer .link { min-height: 0; padding: 0; } .about { margin-top: 18px; } .about p { margin-top: 10px; max-width: 70ch; }
+footer [hidden] { display: none !important; } footer div { display: flex; align-items: center; gap: 18px; } footer .link { min-height: 0; padding: 0; } .about { margin-top: 18px; } .about p { margin-top: 10px; max-width: 70ch; }
 .view-head > a { color: var(--text); }
 #step-1 .primary, #step-2 .primary, #step-3 .primary, #step-4 .primary { display: block; width: calc(100% - 12px); min-height: 54px; margin: 0 auto 6px; font-size: 1.05rem; }
 
