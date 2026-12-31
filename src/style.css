@@ -96,7 +96,7 @@ progress { appearance: none; width: 130px; height: 6px; border: 0; border-radius
 .flow dl { margin: 0; font-size: .98rem; } .flow dt { color: var(--pale); } .flow .money-box dl { margin: 10px 0; } #pay-title { font-weight: 600; }
 summary { cursor: pointer; color: var(--pale); font-size: .92rem; min-height: 32px; }
 #track { display: grid; gap: 16px; margin: 6px 0; } #track li { display: flex; align-items: center; gap: 14px; font-size: 1.05rem; } #track li::before { content: ""; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #8a8a8a; } #track .done::before { content: "✓"; display: grid; place-items: center; border-color: #f5a14f; background: #f5a14f; color: #1c1c1c; font-weight: 700; }
-footer [hidden] { display: none !important; } footer div { display: flex; align-items: center; gap: 18px; } footer .link { min-height: 0; padding: 0; } .about { margin-top: 18px; } .about p { margin-top: 10px; max-width: 70ch; }
+footer [hidden] { display: none !important; } footer div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; } footer .link { min-height: 0; padding: 0; } .about { margin-top: 18px; } .about p { margin-top: 10px; max-width: 70ch; }
 .view-head > a { color: var(--text); }
 #step-1 .primary, #step-2 .primary, #step-3 .primary, #step-4 .primary { display: block; width: calc(100% - 12px); min-height: 54px; margin: 0 auto 6px; font-size: 1.05rem; }
 
@@ -178,11 +178,13 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; margin-top:
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-/* Market rates */
-#rates-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 18px; }
-#rates-list > li { padding: 28px; border: 0; } #rates-list h2 { margin-bottom: 18px; }
-.price { display: block; margin: 2px 0 8px; font: 400 clamp(2.2rem, 4vw, 3rem)/1.15 var(--head); letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: #ffb05e; }
-#rates-list .gap { width: fit-content; margin: 14px 0; padding: 4px 14px; border-radius: 14px; background: #f5a14f; color: #1c1c1c; font-weight: 600; }
-.trend { margin-top: 16px; } .trend svg { display: block; width: 100%; height: 60px; fill: none; stroke: #f5a14f; stroke-width: 2.5; } .trend polyline { vector-effect: non-scaling-stroke; }
-.trend figcaption, #rates-list .source { font-size: .875rem; color: var(--pale); } #rates-list .source { margin-top: 16px; } #rates-list .error { color: #ffb4a8; }
+/* Market rates: one currency per line */
+#rates-card label { display: block; max-width: 280px; } #rates-old { margin-top: 12px; }
+#rates-card table { width: 100%; margin-top: 18px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#rates-card :is(th, td) { padding-block: 15px; padding-inline: 16px 0; text-align: end; vertical-align: top; font-weight: 450; } #rates-card tr > :first-child { padding-inline-start: 0; text-align: start; }
+#rates-card thead th { padding-block: 8px; color: var(--soft); font-size: .9rem; } #rates-card tbody tr { border-top: 1px solid var(--line); }
+#rates-card :is(tbody th strong, td) { font: 500 1.2rem/1.35 var(--head); letter-spacing: -.02em; } #rates-card .official { color: var(--soft); }
+#rates-card :is(span, small) { display: block; color: var(--soft); font: 450 .9rem/1.4 "Instrument Sans Variable", system-ui, sans-serif; letter-spacing: 0; } #rates-card tbody span::first-letter { text-transform: uppercase; }
 #view-rates .more p + p { margin-top: 6px; }
+@media (max-width: 680px) { #rates-card .official { display: none; } #rates-card :is(th, td) { padding-inline-start: 10px; } #rates-card :is(tbody th strong, td) { font-size: 1.05rem; } }
+@media (max-width: 340px) { #rates-card { padding: 18px 12px; } #rates-card :is(tbody th strong, td) { font-size: .92rem; } #rates-card :is(span, small, thead th) { font-size: .8rem; } }

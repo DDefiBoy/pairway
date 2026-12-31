@@ -71,3 +71,42 @@ export function dayChange(history, code, { at, buy }) {
     .sort((a, b) => Math.abs(at - DAY - a.at) - Math.abs(at - DAY - b.at))[0];
   return old ? (buy / old[code] - 1) * 100 : null;
 }
+
+/**
+ * Today's rates for the Pay page: market prices for Africa, the daily mid-market rate for Asia.
+ * A rate that is over a day old, or far from the saved one, is more likely a fault than news, so it is left out.
+ */
+export function liveRates(countries, market, official, now) {
+  const found = {};
+  for (const [code, { region, currency }] of Object.entries(countries)) {
+    const saved = Number(currency.perUsd) / 1e6;
+    const sane = n => Number.isFinite(n) && n > saved * 0.75 && n < saved * 1.25;
+    const daily = official?.[currency.code];
+    const price = market?.rates?.[code];
+    const rate = region === "africa" ? (price && now - price.at < DAY ? price.buy : null) : daily;
+    if (!sane(rate)) continue;
+    found[code] = { perUsd: rate };
+    if (currency.bankPerUsd && sane(daily)) found[code].bankPerUsd = daily;
+  }
+  return found;
+}
+
+/**
+ * What other currencies cost in one country's money. Only the dollar has its own market price there,
+ * so the rest go through the dollar. Each row uses 1, 100 or 1,000 units, whichever is easy to read.
+ */
+export function priceList(base, codes, { rates, official = {}, codeOf }) {
+  const { buy, sell } = rates[base];
+  const rows = [];
+  for (const code of codes) {
+    if (code === base) continue;
+    const daily = code === "USD" ? 1 : official[codeOf(code)];
+    // How many units a dollar buys, and how many it takes to get a dollar back.
+    const [out, back] = code === "USD" ? [1, 1] : rates[code] ? [rates[code].sell, rates[code].buy] : [daily, daily];
+    if (!out) continue;
+    const unit = [1, 100].find(n => (n * buy) / out >= 1) ?? 1_000;
+    const own = official[codeOf(base)];
+    rows.push({ code, unit, buy: (unit * buy) / out, sell: (unit * sell) / back, official: own && daily ? (unit * own) / daily : null });
+  }
+  return rows;
+}

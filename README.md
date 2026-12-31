@@ -10,7 +10,7 @@ Pairway is payment routing software for trade between Africa and Asia. It compar
 
 Built for the AnomaPay track of the [BNB Chain Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon).
 
-> **Status: early prototype.** The demo app runs with saved market rates and simulated partners, and gets live estimates from AnomaPay. No real payment has been made. See [what works today](#what-works-today).
+> **Status: early prototype.** The demo app runs with live market rates and simulated partners, and gets live estimates from AnomaPay. No real payment has been made. See [what works today](#what-works-today).
 
 ## The problem
 
@@ -66,7 +66,7 @@ Trade is rarely balanced, so matching will not cover everything. Pairway compare
 
 ### What a payment costs
 
-For a supplier in China to get ¥20,000, a merchant in Nigeria pays about ₦4,524,562 in the demo:
+For a supplier in China to get ¥20,000, a merchant in Nigeria paid about ₦4,524,562 at the rates of 31 December 2026:
 
 | | |
 |---|---|
@@ -111,8 +111,8 @@ Pairway offers confidentiality from competitors, not anonymity from partners or 
 | Create fresh private addresses | Working, as a preview: the keys are thrown away |
 | Connect a browser wallet to view balances | Working, tested with a simulated wallet. It cannot sign or send |
 | Show the app in seven languages, chosen by location | Working |
-| Find the cheapest route | Working, with [published prices](docs/prices.md) from 31 December 2026 |
-| Show live black market rates for naira, cedi and shillings | Working, [updated about every hour](docs/prices.md#the-live-rates-page) |
+| Find the cheapest route | Working, with live market rates and [published fees](docs/prices.md) |
+| Show live black market rates for the dollar, euro, yuan and more, in naira, cedi or shillings | Working, [updated about every hour](docs/prices.md#live-rates) |
 | Run a payment from start to finish, with refunds | Working, with simulated wallets |
 | Settle between partners | Simulated |
 | Web app for phones and computers | Working |
@@ -130,7 +130,7 @@ npm install --ignore-scripts
 npm run dev
 ```
 
-Open the address it prints. Rates and most fees are [published prices](docs/prices.md) from 31 December 2026. Partners, payments and settlement are simulated in your browser. The AnomaPay estimate, token list and connected wallet balances are live, but nothing is sent. Connecting a wallet is optional.
+Open the address it prints. Rates are live and most fees are [published prices](docs/prices.md). Partners, payments and settlement are simulated in your browser. The AnomaPay estimate, token list and connected wallet balances are live, but nothing is sent. Connecting a wallet is optional.
 
 | Command | What it does |
 |---|---|
@@ -148,7 +148,7 @@ AnomaPay may be unavailable in some regions. Another builder reports error 451 f
 - Licensed partners must be signed in each country. None are signed yet.
 - A lawyer must confirm the structure, including whether Pairway itself needs a licence.
 - Anoma must confirm that commercial products can use AnomaPay. We asked on 31 December 2026.
-- Exchange rates must be live, and each partner must confirm which rate it may use.
+- Live rates must come from the partners, and each must confirm which rate it may use.
 
 ## Learn more
 

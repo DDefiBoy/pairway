@@ -1,4 +1,4 @@
-// Real published prices from 31 December 2026, saved here rather than updated live.
+// Real published prices from 31 December 2026, used until live rates load, or if they cannot.
 // Sources, and the few numbers that are still our own estimates, are in docs/prices.md.
 // The payments and partners are simulated, and no partner has quoted us these prices.
 import { usd } from "./money.js";

@@ -29,7 +29,7 @@
         <select id="language" aria-label="Language"></select>
       </div>
     </header>
-    <div class="notice"><p><strong>Simulation.</strong> Market rates from 31 December 2026. Partners are simulated. No real money moves.</p><p id="language-note" hidden>Language chosen from your location. <button id="use-english" type="button" lang="en">English</button></p></div>
+    <div class="notice"><p><strong>Simulation.</strong> <span id="rates-note">Market rates from 31 December 2026. Partners are simulated. No real money moves.</span></p><p id="language-note" hidden>Language chosen from your location. <button id="use-english" type="button" lang="en">English</button></p></div>
 
     <main id="main" tabindex="-1">
       <section class="view" id="view-send" aria-labelledby="send-title">
@@ -101,11 +101,18 @@
       </section>
 
       <section class="view" id="view-rates" aria-labelledby="rates-title" hidden>
-        <div class="view-head"><div><h1 id="rates-title">Black market rates</h1><p>What a dollar really costs today, updated about every hour.</p></div></div>
+        <div class="view-head"><div><h1 id="rates-title">Black market rates</h1><p>What foreign money really costs today, updated about every hour.</p></div></div>
         <p id="rates-status" class="status" role="status"></p>
         <button id="rates-retry" class="secondary" type="button" hidden>Try again</button>
-        <ul id="rates-list" class="plain"></ul>
-        <div class="more small"><p>These are prices for digital dollars on exchanges. Cash prices on the street can differ.</p><p>For information only. Payment prices in this demo still use the rates saved on 31 December 2026.</p><p id="rates-credit"></p></div>
+        <div id="rates-card" class="card" hidden>
+          <label>Show prices in <select id="rates-base"></select></label>
+          <p id="rates-old" class="error" hidden>This price may be out of date.</p>
+          <table>
+            <thead><tr><th scope="col">Currency</th><th scope="col">You buy at</th><th scope="col">You sell at</th><th scope="col" class="official">Official rate</th></tr></thead>
+            <tbody id="rates-list"></tbody>
+          </table>
+        </div>
+        <div class="more small"><p id="rates-source"></p><p>Other currencies are worked out from the dollar price.</p><p>Dollar prices are for digital dollars on exchanges. Cash prices on the street can differ.</p><p>For information only. The Pay page uses these prices too, and they can change at any time.</p></div>
       </section>
 
       <section class="view" id="view-network" aria-labelledby="network-title" hidden>
@@ -181,7 +188,7 @@
         </div>
       </section>
     </main>
-    <footer><p>Crypto works quietly in the background, through AnomaPay on BNB Chain.</p><div><a id="owner-link" href="#network" hidden>Behind the scenes</a><button id="reset" class="link" type="button">Reset demo</button></div></footer>
+    <footer><p>Crypto works quietly in the background, through AnomaPay on BNB Chain.</p><div><a id="rates-credit" href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a><a id="owner-link" href="#network" hidden>Behind the scenes</a><button id="reset" class="link" type="button">Reset demo</button></div></footer>
     <script type="module" src="/src/ui/app.js"></script>
   </body>
 </html>

@@ -4,6 +4,7 @@ import "@fontsource-variable/newsreader/wght-italic.css";
 import "../style.css";
 import { $ } from "./dom.js";
 import { startLanguage } from "./language.js";
+import { useLiveRates } from "./live.js";
 import { drawNetwork, startNetwork } from "./network.js";
 import { checkOwner, isOwner } from "./owner.js";
 import { drawPayments } from "./payments.js";
@@ -44,6 +45,9 @@ function draw() {
 }
 
 await startLanguage();
+// Wait briefly for live rates. On a slow connection, start with the saved ones and update when they arrive.
+const live = useLiveRates();
+await Promise.race([live, new Promise(done => setTimeout(done, 1_500))]);
 startSend(openReceipt);
 startNetwork();
 startReceipts();
@@ -60,3 +64,4 @@ window.addEventListener("hashchange", async () => { await checkOwner(); showView
 await checkOwner();
 draw();
 showView();
+live.then(draw);

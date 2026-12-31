@@ -1,8 +1,8 @@
 # Where the demo's prices come from
 
-Read on 31 December 2026 and saved in [`src/sample-data.js`](../src/sample-data.js). They do not update by themselves, and no partner has quoted them to us.
+Read on 31 December 2026 and saved in [`src/sample-data.js`](../src/sample-data.js). The app replaces them with live rates when it opens, and uses these only if live ones cannot be loaded. No partner has quoted them to us.
 
-## Exchange rates, per US dollar
+## Saved exchange rates, per US dollar
 
 | Currency | Rate used | Kind | Source |
 |---|---|---|---|
@@ -36,9 +36,9 @@ The same rate is used in both directions. Real providers pay slightly less when 
 - Delivery times.
 - Using the same fees for every country in Asia, and for payments into Africa.
 
-## The live Rates page
+## Live rates
 
-The [Rates page](https://ddefiboy.github.io/pairway/#rates) is separate from the saved prices above. GitHub runs [`scripts/update-rates.mjs`](../scripts/update-rates.mjs) about every hour and publishes the result with the website.
+The [Rates page](https://ddefiboy.github.io/pairway/#rates) and the Pay page use the same live prices. GitHub runs [`scripts/update-rates.mjs`](../scripts/update-rates.mjs) about every hour and publishes the result with the website.
 
 | Currency | Exchanges |
 |---|---|
@@ -46,12 +46,14 @@ The [Rates page](https://ddefiboy.github.io/pairway/#rates) is separate from the
 | Cedi | Quidax only |
 | Kenyan shilling | Busha only. Luno is added when it trades at least 1,000 USDT a day |
 
+- Only dollar prices come from exchanges. Euro, yuan and the other currencies are worked out from the dollar price and the daily mid-market rate.
 - These are exchange prices for USDT, a digital dollar. Cash prices on the street can differ.
 - The "official rate" is the daily mid-market rate from [Exchange Rate API](https://www.exchangerate-api.com), which is close to the central bank's rate. Each visitor's browser loads it directly, because its terms do not allow republishing.
+- The Pay page uses the price to buy a dollar in Africa, and the daily mid-market rate in Asia. A rate that is over a day old, or more than 25% away from the saved one, is ignored.
 - Each country shows when its price was collected, with a warning after three hours. GitHub sometimes runs late, and pauses hourly jobs after 60 days without changes to the project.
 - No exchange price here needs a key. Quidax's documentation mentions one, but its price address answers without it. Ask each exchange about display rights before a real launch.
 
 ## Before a real launch
 
-- Rates must be live. Monierate's [terms](https://monierate.com/policy/terms) allow this only through its API, which needs a key kept on a server.
+- Live rates must come from the partners who will exchange the money.
 - A lawyer and each licensed partner must confirm which rate they may use. Nigeria's central bank regulates who may exchange money, and at what rate.

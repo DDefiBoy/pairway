@@ -41,9 +41,11 @@ test("every text in the app exists in every language", () => {
   for (const [, text] of page.matchAll(/aria-label="([^"]+)"/g)) needed.add(text);
   for (const text of ["Processing", "Refunded", "Paid", "Status", "Date", "Recipient", "Invoice", "Sent", "Recipient gets", "Total cost", "Route", "Note",
     "Not given", "Simulated payment. No real money moved."]) needed.add(text);
+  for (const text of ["US dollars", "euros"]) needed.add(text);
   needed.delete("Pairway");
   needed.delete("English");
   needed.delete("0000 0000 00");
+  needed.delete("Rates By Exchange Rate API"); // the provider requires these exact words
   for (const code of codes) {
     const words = load(code);
     assert.deepEqual([...needed].filter(text => !words[text]), [], code);
