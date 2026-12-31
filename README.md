@@ -10,7 +10,7 @@ Pairway is payment routing software for trade between Africa and Asia. It finds 
 
 Built for the AnomaPay track of the [BNB Chain Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon).
 
-> **Status: early prototype.** The demo app runs with sample rates and simulated partners, and gets live estimates from AnomaPay. No real payment has been made. See [what works today](#what-works-today).
+> **Status: early prototype.** The demo app runs with saved market rates and simulated partners, and gets live estimates from AnomaPay. No real payment has been made. See [what works today](#what-works-today).
 
 ## The problem
 
@@ -88,7 +88,7 @@ Pairway offers confidentiality from competitors, not anonymity from partners or 
 | Create fresh private addresses | Working, as a preview: the keys are thrown away |
 | Connect a browser wallet to view balances | Working, tested with a simulated wallet. It cannot sign or send |
 | Show the app in seven languages, chosen by location | Working |
-| Find the cheapest route | Working, with sample rates |
+| Find the cheapest route | Working, with [published prices](docs/prices.md) from 31 December 2026 |
 | Run a payment from start to finish, with refunds | Working, with simulated wallets |
 | Settle between partners | Simulated |
 | Web app for phones and computers | Working |
@@ -106,7 +106,7 @@ npm install --ignore-scripts
 npm run dev
 ```
 
-Open the address it prints. Every rate, fee, partner and payment in the app is an invented sample. Wallets and settlement are simulated in your browser. The AnomaPay estimate, token list and connected wallet balances are live, but nothing is sent. Connecting a wallet is optional.
+Open the address it prints. Rates and most fees are [published prices](docs/prices.md) from 31 December 2026. Partners and payments are simulated. Wallets and settlement are simulated in your browser. The AnomaPay estimate, token list and connected wallet balances are live, but nothing is sent. Connecting a wallet is optional.
 
 | Command | What it does |
 |---|---|

@@ -3,7 +3,7 @@ import test from "node:test";
 import { Pairway, customer, deserialize, partner, privateWallet, recipient, serialize } from "../src/core.js";
 import { Ledger } from "../src/ledger.js";
 import { fromUsd, usd } from "../src/money.js";
-import { config, countries, openingOrders } from "../src/sample-data.js";
+import { config, countries, openingOrders } from "../fixtures/prices.js";
 
 const codes = Object.keys(countries);
 const minor = (code, dollars) => fromUsd(usd(dollars), countries[code].currency);

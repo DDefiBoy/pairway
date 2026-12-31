@@ -1,31 +1,37 @@
-// SAMPLE DATA. Every rate, fee and payment here is invented for the demo.
-// None of it is a quote from a real partner.
+// Real published prices from 31 December 2026, saved here rather than updated live.
+// Sources, and the few numbers that are still our own estimates, are in docs/prices.md.
+// The payments and partners are simulated, and no partner has quoted us these prices.
 import { usd } from "./money.js";
 
 const rate = perUsd => usd(perUsd);
 
-// partnerBps: what the local partner charges to collect or pay out on matched money.
+// perUsd: the market (parallel) rate in Africa, and the mid-market rate in Asia.
+// bankPerUsd: the lower rate a bank may offer, where the gap is large enough to matter.
+// partnerBps: what the local partner charges to collect or pay out on matched money (our estimate).
 // via: the country whose partner handles this one. fullOnly: payments are never offset.
 // maxMinor: the largest single payment. Sources are in docs/verification.md.
 export const countries = {
-  NG: { name: "Nigeria", region: "africa", partnerBps: 40, currency: { code: "NGN", symbol: "₦", name: "naira", decimals: 2, perUsd: rate(1400) } },
-  GH: { name: "Ghana", region: "africa", partnerBps: 40, currency: { code: "GHS", symbol: "GH₵", name: "cedi", decimals: 2, perUsd: rate(12) } },
-  KE: { name: "Kenya", region: "africa", partnerBps: 35, currency: { code: "KES", symbol: "KSh ", name: "shillings", decimals: 2, perUsd: rate(130) } },
-  HK: { name: "Hong Kong", region: "asia", partnerBps: 20, currency: { code: "HKD", symbol: "HK$", name: "Hong Kong dollars", decimals: 2, perUsd: rate(7.8) } },
-  CN: { name: "China", region: "asia", via: "HK", fullOnly: true, currency: { code: "CNY", symbol: "¥", name: "yuan", decimals: 2, perUsd: rate(7.1) } },
-  IN: { name: "India", region: "asia", via: "HK", fullOnly: true, maxMinor: 250_000_000n, currency: { code: "INR", symbol: "₹", name: "rupees", decimals: 2, perUsd: rate(88) } },
-  PK: { name: "Pakistan", region: "asia", via: "HK", fullOnly: true, currency: { code: "PKR", symbol: "Rs ", name: "rupees", decimals: 2, perUsd: rate(280) } },
-  VN: { name: "Vietnam", region: "asia", via: "HK", fullOnly: true, currency: { code: "VND", symbol: "₫", name: "dong", decimals: 0, perUsd: rate(26_000) } },
+  NG: { name: "Nigeria", region: "africa", partnerBps: 40, currency: { code: "NGN", symbol: "₦", name: "naira", decimals: 2, perUsd: rate(1489.04), bankPerUsd: rate(1388.11) } },
+  GH: { name: "Ghana", region: "africa", partnerBps: 40, currency: { code: "GHS", symbol: "GH₵", name: "cedi", decimals: 2, perUsd: rate(12.5), bankPerUsd: rate(11.96) } },
+  KE: { name: "Kenya", region: "africa", partnerBps: 35, currency: { code: "KES", symbol: "KSh ", name: "shillings", decimals: 2, perUsd: rate(130.3) } },
+  HK: { name: "Hong Kong", region: "asia", partnerBps: 20, currency: { code: "HKD", symbol: "HK$", name: "Hong Kong dollars", decimals: 2, perUsd: rate(7.841) } },
+  CN: { name: "China", region: "asia", via: "HK", fullOnly: true, currency: { code: "CNY", symbol: "¥", name: "yuan", decimals: 2, perUsd: rate(6.6754) } },
+  IN: { name: "India", region: "asia", via: "HK", fullOnly: true, maxMinor: 250_000_000n, currency: { code: "INR", symbol: "₹", name: "rupees", decimals: 2, perUsd: rate(93.7666) } },
+  PK: { name: "Pakistan", region: "asia", via: "HK", fullOnly: true, currency: { code: "PKR", symbol: "Rs ", name: "rupees", decimals: 2, perUsd: rate(276.4742) } },
+  VN: { name: "Vietnam", region: "asia", via: "HK", fullOnly: true, currency: { code: "VND", symbol: "₫", name: "dong", decimals: 0, perUsd: rate(25_947.58) } },
 };
 
 export const pairwayBps = 30;
 
-// Cost is priced per country, not per pair, so a new country is one new entry.
+// Asia: 0.5% to change USDT and dollars, plus 0.5% to change dollars and local money.
+// Africa: nothing extra, because the market rate already includes the cost of buying dollars.
+const bps = { NG: 0, GH: 0, KE: 0, HK: 100, CN: 100, IN: 100, PK: 100, VN: 100 };
+
 // viaPool: the money joins the shared pool that partners settle through AnomaPay.
+// fixed: the published price of a local payout, or of an international bank (SWIFT) transfer.
 export const routes = [
-  { id: "private", name: "Private transfer", viaPool: true, fixed: usd(0.5), minutes: 60, bps: { NG: 250, GH: 180, KE: 120, HK: 40, CN: 90, IN: 100, PK: 130, VN: 110 } },
-  { id: "broker", name: "Currency broker", viaPool: false, fixed: usd(12), minutes: 1_440, bps: { NG: 200, GH: 170, KE: 130, HK: 50, CN: 110, IN: 120, PK: 150, VN: 130 } },
-  { id: "bank", name: "Bank transfer", viaPool: false, fixed: usd(45), minutes: 4_320, bps: { NG: 150, GH: 160, KE: 110, HK: 60, CN: 90, IN: 100, PK: 140, VN: 120 } },
+  { id: "private", name: "Private transfer", viaPool: true, fixed: usd(3), minutes: 60, bps },
+  { id: "bank", name: "Bank transfer", viaPool: false, fixed: usd(45), minutes: 4_320, bps },
 ];
 
 export const matchedMinutes = 30;

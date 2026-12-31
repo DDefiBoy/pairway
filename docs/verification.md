@@ -71,9 +71,13 @@ to Pairway's partners is a question for a lawyer.
 
 ## Possible Hong Kong partners
 
-None has been contacted. Licences are as stated on their own sites, not checked on the
+Only PhotonPay has been contacted, by email on 31 December 2026. Licences are as stated on their own sites, not checked on the
 government register.
 
+- **First choice:** [PhotonPay](https://www.photonpay.com/hk/licenses): MSO licence 15-04-01638. Takes USDT and
+  USDC, has an API, and [lists payouts](https://www.photonpay.com/hk/movement) to China, India, Vietnam, Pakistan,
+  Nigeria and Ghana. Yuan to company accounts and USDT on BNB Chain are unconfirmed.
+- **Backup:** [Reap](https://reap.global/hk/products/payments): advertises yuan payouts. Licence number not found.
 - [Nium](https://www.nium.com/licenses): MSO licence 16-01-01797, and
   [payouts funded with USDC](https://www.nium.com/blog/usdc-funding-global-payouts).
   Availability of USDC funding in Hong Kong is unconfirmed.

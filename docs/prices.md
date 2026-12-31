@@ -1,0 +1,42 @@
+# Where the demo's prices come from
+
+Read on 31 December 2026 and saved in [`src/sample-data.js`](../src/sample-data.js). They do not update by themselves, and no partner has quoted them to us.
+
+## Exchange rates, per US dollar
+
+| Currency | Rate used | Kind | Source |
+|---|---|---|---|
+| Naira | 1,489.04 | Market (parallel) | [Monierate](https://monierate.com/converter), 15:37 UTC |
+| Cedi | 12.50 | Market (parallel) | [Monierate](https://monierate.com/converter/usd-to-ghs), 15:37 UTC |
+| Kenyan shilling | 130.30 | Market (parallel) | [Monierate](https://monierate.com/converter/usd-to-kes), 15:37 UTC |
+| Hong Kong dollar | 7.841 | Mid-market | [Rates By Exchange Rate API](https://www.exchangerate-api.com), 00:02 UTC |
+| Yuan | 6.6754 | Mid-market | Same |
+| Indian rupee | 93.7666 | Mid-market | Same |
+| Pakistani rupee | 276.4742 | Mid-market | Same |
+| Dong | 25,947.58 | Mid-market | Same |
+
+The naira rate was checked against a second source: [Mansa Markets](https://www.mansamarkets.com/stablecoins/nigeria) showed USDT costing 1,497 naira to buy and fetching 1,480 when sold.
+
+**Why the market rate?** It is close to what buying dollars or USDT costs without waiting for a bank to supply them. It is dearer than a bank's rate. The central bank's rate was [1,388.11 naira](https://monierate.com/fx/official), so the market rate costs about 7% more. In Ghana the gap to the mid-market rate of 11.96 is about 4.5%. The app shows this under "Compare prices".
+
+The same rate is used in both directions. Real providers pay slightly less when buying dollars than they charge when selling them.
+
+## Fees
+
+| Fee | Used | Source |
+|---|---|---|
+| USDT to dollars | 0.5% | [PhotonPay](https://www.photonpay.com/pricing), "up to" |
+| Dollars to local money in Asia | 0.5% | [Airwallex](https://www.airwallex.com/hk/pricing), "from" |
+| Local payout | $3 | [PhotonPay](https://www.photonpay.com/pricing) |
+| International bank (SWIFT) transfer | $45 | [PhotonPay](https://www.photonpay.com/pricing), the higher of its two prices |
+
+## Still our own estimates
+
+- Pairway's 0.3% fee, and the partner fee on matched money.
+- Delivery times.
+- Using the same fees for every country in Asia, and for payments into Africa.
+
+## Before a real launch
+
+- Rates must be live. Monierate's [terms](https://monierate.com/policy/terms) allow this only through its API, which needs a key kept on a server.
+- A lawyer and each licensed partner must confirm which rate they may use. Nigeria's central bank regulates who may exchange money, and at what rate.

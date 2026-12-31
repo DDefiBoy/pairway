@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { matchable, positions, quote, settle, summarise } from "../src/engine.js";
 import { usd } from "../src/money.js";
-import { countries, matchedMinutes, pairwayBps, routes } from "../src/sample-data.js";
+import { countries, matchedMinutes, pairwayBps, routes } from "../fixtures/prices.js";
 
 const base = { countries, routes, pairwayBps, matchedMinutes, payments: [] };
 const ngn = dollars => BigInt(dollars) * 140000n;

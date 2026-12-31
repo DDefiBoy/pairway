@@ -3,7 +3,7 @@ import { InsufficientFunds, Ledger } from "./ledger.js";
 import { fromUsd, max, min, toUsd, usd } from "./money.js";
 
 const USDT = "USDT"; // held in micro-dollars
-const VERSION = 3;
+const VERSION = 4;
 const QUOTE_LIFETIME = 5 * 60_000;
 // Deposits and withdrawals are public, so they use round blocks.
 // An exact amount would let an observer link it to one settlement.

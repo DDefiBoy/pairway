@@ -73,6 +73,10 @@ function drawRoutes(q) {
     el("li", { class: i === 0 ? "best" : "" },
       el("span", {}, say(option.route.name), i === 0 && el("em", {}, say("Cheapest"))),
       el("span", {}, duration(option.minutes)), el("b", {}, costIn(option.cost, q.from)))));
+  const { bankPerUsd, perUsd, symbol } = countries[q.from].currency;
+  const dollarRate = rate => `${symbol}${format(rate / 10_000n)}`;
+  $("bank-note").textContent = bankPerUsd
+    ? say("If your own bank sells you dollars at about {bank}, that costs less. Our price uses the market rate, {market}.", { bank: dollarRate(bankPerUsd), market: dollarRate(perUsd) }) : "";
   $("compare").hidden = !q.route;
 }
 
