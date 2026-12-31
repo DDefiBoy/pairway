@@ -112,6 +112,7 @@ Pairway offers confidentiality from competitors, not anonymity from partners or 
 | Connect a browser wallet to view balances | Working, tested with a simulated wallet. It cannot sign or send |
 | Show the app in seven languages, chosen by location | Working |
 | Find the cheapest route | Working, with [published prices](docs/prices.md) from 31 December 2026 |
+| Show live black market rates for naira, cedi and shillings | Working, [updated about every hour](docs/prices.md#the-live-rates-page) |
 | Run a payment from start to finish, with refunds | Working, with simulated wallets |
 | Settle between partners | Simulated |
 | Web app for phones and computers | Working |
@@ -135,6 +136,7 @@ Open the address it prints. Rates and most fees are [published prices](docs/pric
 |---|---|
 | `npm test` | Tests payments, matching, routing, settlement, receipts, languages and the wallet viewer |
 | `npm run check:anomapay` | Checks the live AnomaPay connection |
+| `node scripts/update-rates.mjs` | Collects the latest market rates for the Rates page |
 | `npm run build` | Builds the website into `dist` |
 
 The AnomaPay code uses throwaway keys and cannot submit a transaction. The connection check registers a throwaway viewing key with AnomaPay's indexer.

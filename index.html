@@ -22,7 +22,7 @@
         Pairway
       </a>
       <nav aria-label="Main">
-        <a href="#send">Pay</a><a href="#payments">My payments</a>
+        <a href="#send">Pay</a><a href="#rates">Rates</a><a href="#payments">My payments</a>
       </nav>
       <div class="tools">
         <select id="language" aria-label="Language"></select>
@@ -97,6 +97,14 @@
           </div></div>
         </div>
         <div id="journey"></div>
+      </section>
+
+      <section class="view" id="view-rates" aria-labelledby="rates-title" hidden>
+        <div class="view-head"><div><h1 id="rates-title">Black market rates</h1><p>What a dollar really costs today, updated about every hour.</p></div></div>
+        <p id="rates-status" class="status" role="status"></p>
+        <button id="rates-retry" class="secondary" type="button" hidden>Try again</button>
+        <ul id="rates-list" class="plain"></ul>
+        <div class="more small"><p>These are prices for digital dollars on exchanges. Cash prices on the street can differ.</p><p>For information only. Payment prices in this demo still use the rates saved on 31 December 2026.</p><p id="rates-credit"></p></div>
       </section>
 
       <section class="view" id="view-network" aria-labelledby="network-title" hidden>

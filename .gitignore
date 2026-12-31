@@ -6,3 +6,4 @@ dist/
 .DS_Store
 *.log
 owner-link.txt
+public/rates.json

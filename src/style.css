@@ -177,3 +177,12 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; margin-top:
   footer a, .view-head > a, .more a { display: inline-flex; align-items: center; } textarea { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Market rates */
+#rates-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 18px; }
+#rates-list > li { padding: 28px; border: 0; } #rates-list h2 { margin-bottom: 18px; }
+.price { display: block; margin: 2px 0 8px; font: 400 clamp(2.2rem, 4vw, 3rem)/1.15 var(--head); letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: #ffb05e; }
+#rates-list .gap { width: fit-content; margin: 14px 0; padding: 4px 14px; border-radius: 14px; background: #f5a14f; color: #1c1c1c; font-weight: 600; }
+.trend { margin-top: 16px; } .trend svg { display: block; width: 100%; height: 60px; fill: none; stroke: #f5a14f; stroke-width: 2.5; } .trend polyline { vector-effect: non-scaling-stroke; }
+.trend figcaption, #rates-list .source { font-size: .875rem; color: var(--pale); } #rates-list .source { margin-top: 16px; } #rates-list .error { color: #ffb4a8; }
+#view-rates .more p + p { margin-top: 6px; }

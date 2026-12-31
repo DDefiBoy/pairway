@@ -7,13 +7,14 @@ import { startLanguage } from "./language.js";
 import { drawNetwork, startNetwork } from "./network.js";
 import { checkOwner, isOwner } from "./owner.js";
 import { drawPayments } from "./payments.js";
+import { openRates, startRates } from "./rates.js";
 import { drawReceipt, selectReceipt, startReceipts } from "./receipts.js";
 import { drawSend, startAgain, startSend } from "./send.js";
 import { store } from "./store.js";
 import { say } from "./words.js";
 import { openWallet, startWallet } from "./wallet.js";
 
-const views = ["send", "network", "wallet", "payments", "receipts"];
+const views = ["send", "rates", "network", "wallet", "payments", "receipts"];
 const ownerOnly = ["network", "wallet"];
 
 function showView() {
@@ -26,6 +27,7 @@ function showView() {
     else link.removeAttribute("aria-current");
   }
   if (view === "wallet") openWallet();
+  if (view === "rates") openRates();
   window.scrollTo(0, 0);
 }
 
@@ -45,6 +47,7 @@ await startLanguage();
 startSend(openReceipt);
 startNetwork();
 startReceipts();
+startRates();
 startWallet();
 $("reset").addEventListener("click", () => {
   if (!confirm(say("Reset the demo? This clears your test payments."))) return;
