@@ -1,5 +1,5 @@
 // Collects today's market rates and writes public/rates.json for the website.
-// GitHub runs this every hour. Earlier prices come from the live site, so nothing is committed.
+// GitHub runs this about every 30 minutes. Earlier prices come from the live site, so nothing is committed.
 import { mkdir, writeFile } from "node:fs/promises";
 import { combine, readers } from "../src/market.js";
 

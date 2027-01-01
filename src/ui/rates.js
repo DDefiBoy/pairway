@@ -1,4 +1,4 @@
-// What a dollar costs outside the banks. Prices are collected every hour by GitHub.
+// What a dollar costs outside the banks. Prices are collected about every 30 minutes by GitHub.
 import { countries } from "../sample-data.js";
 import { dayChange, priceList } from "../market.js";
 import { $, countryName, currencyName, el, symbolOf } from "./dom.js";
@@ -74,6 +74,13 @@ export async function openRates() {
   const wanted = picker.value || countryHere();
   picker.replaceChildren(...codes.map(code => new Option(`${currencyName(code)} (${symbolOf(code).trim()})`, code)));
   picker.value = codes.includes(wanted) ? wanted : codes[0];
+  draw();
+}
+
+/** Shows newer prices without disturbing what is on screen. */
+export async function refreshRates() {
+  if (!shown) return openRates();
+  shown = await loadRates();
   draw();
 }
 

@@ -6,25 +6,48 @@ import { $ } from "./dom.js";
 import { say } from "./words.js";
 
 const OFFICIAL = "https://open.er-api.com/v6/latest/USD";
-const FRESH = 5 * 60_000;
-let loaded = null;
+const MINUTE = 60_000;
 
 const get = async url => {
-  const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+  // "no-cache" asks the site whether there is a newer copy before using a saved one.
+  const response = await fetch(url, { cache: "no-cache", signal: AbortSignal.timeout(20_000) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 };
 
+/** Loads a page once and shares it until it is too old. If a reload fails, the last good copy stays. */
+function keep(url, age) {
+  let at = 0;
+  let pending = null;
+  let last;
+  return () => {
+    if (pending) return pending;
+    if (last && Date.now() - at < age) return last;
+    pending = get(url)
+      .then(data => { last = data; at = Date.now(); }, () => {})
+      .then(() => { pending = null; return last; });
+    return pending;
+  };
+}
+const marketRates = keep("rates.json", MINUTE);
+const officialRates = keep(OFFICIAL, 6 * 60 * MINUTE); // changes once a day
+
 /** The market prices and the daily official rates. Either can be missing. */
-export function loadRates() {
-  if (loaded && Date.now() - loaded.at < FRESH) return loaded.rates;
-  const rates = Promise.allSettled([get("rates.json"), get(OFFICIAL)])
-    .then(([market, official]) => {
-      if (!market.value) loaded = null; // so that trying again really tries again
-      return { market: market.value, official: official.value?.rates };
-    });
-  loaded = { at: Date.now(), rates };
-  return rates;
+export async function loadRates() {
+  const [market, official] = await Promise.all([marketRates(), officialRates()]);
+  return { market, official: official?.rates };
+}
+
+/** Runs a job every five minutes while the page is on screen, and when the visitor comes back to it. */
+export function whileOpen(job) {
+  let last = Date.now();
+  const check = () => {
+    if (document.hidden || Date.now() - last < 5 * MINUTE) return;
+    last = Date.now();
+    job();
+  };
+  setInterval(check, MINUTE / 2);
+  document.addEventListener("visibilitychange", check);
 }
 
 export const timeOf = at => new Date(at).toLocaleString(document.documentElement.lang, { dateStyle: "medium", timeStyle: "short" });

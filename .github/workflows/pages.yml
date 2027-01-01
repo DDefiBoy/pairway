@@ -3,9 +3,7 @@ name: Test and publish website
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-  schedule:
-    - cron: "23 * * * *" # keeps the market rates fresh
+  workflow_dispatch: # keep-rates-fresh.yml uses this to publish new rates
 
 permissions:
   contents: read

@@ -1,0 +1,33 @@
+name: Keep rates fresh
+
+# GitHub often skips scheduled jobs, so this one restarts itself. The "rates-timer"
+# environment holds each run for 30 minutes without using a machine. Then the run
+# publishes the website with new rates and starts the next wait.
+# To stop it, disable this workflow on the Actions page.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 * * * *" # only matters if the chain ever breaks
+
+permissions:
+  actions: write
+
+# One wait at a time. Extra starts take the place of each other in the queue.
+concurrency:
+  group: keep-rates-fresh
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: rates-timer
+      deployment: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh workflow run pages.yml --ref main
+      - if: always()
+        run: gh workflow run keep-rates-fresh.yml --ref main

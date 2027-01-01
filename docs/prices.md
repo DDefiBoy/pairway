@@ -38,7 +38,7 @@ The same rate is used in both directions. Real providers pay slightly less when 
 
 ## Live rates
 
-The [Rates page](https://ddefiboy.github.io/pairway/#rates) and the Pay page use the same live prices. GitHub runs [`scripts/update-rates.mjs`](../scripts/update-rates.mjs) about every hour and publishes the result with the website.
+The [Rates page](https://ddefiboy.github.io/pairway/#rates) and the Pay page use the same live prices. GitHub runs [`scripts/update-rates.mjs`](../scripts/update-rates.mjs) about every 30 minutes and publishes the result with the website. A page that is already open checks for new prices every five minutes.
 
 | Currency | Exchanges |
 |---|---|
@@ -50,7 +50,7 @@ The [Rates page](https://ddefiboy.github.io/pairway/#rates) and the Pay page use
 - These are exchange prices for USDT, a digital dollar. Cash prices on the street can differ.
 - The "official rate" is the daily mid-market rate from [Exchange Rate API](https://www.exchangerate-api.com), which is close to the central bank's rate. Each visitor's browser loads it directly, because its terms do not allow republishing.
 - The Pay page uses the price to buy a dollar in Africa, and the daily mid-market rate in Asia. A rate that is over a day old, or more than 25% away from the saved one, is ignored.
-- Each country shows when its price was collected, with a warning after three hours. GitHub sometimes runs late, and pauses hourly jobs after 60 days without changes to the project.
+- Each country shows when its price was collected, with a warning after three hours. GitHub often skips scheduled jobs, so [`keep-rates-fresh.yml`](../.github/workflows/keep-rates-fresh.yml) waits 30 minutes, publishes, and starts itself again. An hourly schedule restarts it if it ever stops.
 - No exchange price here needs a key. Quidax's documentation mentions one, but its price address answers without it. Ask each exchange about display rights before a real launch.
 
 ## Before a real launch
